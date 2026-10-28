@@ -50,13 +50,19 @@ Departamento de Química
 
 \newcommand*{\RR}{\mathbb{R}}
 
+% Marca, em vermelho no PDF, um ponto do texto que ainda precisa de referência bibliográfica
+\newcommand{\citar}[1]{\textcolor{red}{[ref: #1]}}
+
 
 % ----------------
 % Configurações de pacotes
 
 % siunitx
-\sisetup{detect-weight=true, detect-family=true, separate-uncertainty=true, output-decimal-marker={,}}
+\sisetup{detect-weight=true, detect-family=true, separate-uncertainty=true, output-decimal-marker={,}, per-mode=symbol, range-phrase={~a~}, range-units=single, list-final-separator={~e~}, list-pair-separator={~e~}, list-units=single}
 \DeclareSIUnit\angstrom{\text {Å}}
+\DeclareSIUnit\centipoise{cP}
+\DeclareSIUnit[per-mode=power]\cmi{\per\centi\metre}
+\DeclareSIUnit[per-mode=power]\psec{\per\second}
 
 % tabularray
 \UseTblrLibrary{booktabs}
