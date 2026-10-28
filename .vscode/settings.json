@@ -12,7 +12,6 @@
     "editor.unicodeHighlight.invisibleCharacters": true,
     "files.trimTrailingWhitespace": true,
     "files.associations": {
-        "?latexmkrc": "perl",
         "*.tikz": "latex",
         "*.pdf_tex": "latex",
     },
@@ -41,92 +40,40 @@
     "latex-workshop.latex.search.rootFiles.include": [
         "src/main.tex"
     ],
-    // Roda o latexmk da raiz, para que ele leia o .latexmkrc
-    "latex-workshop.latex.build.fromWorkspaceFolder": true,
-    // Onde o .latexmkrc coloca o PDF ($out_dir e $jobname)
-    "latex-workshop.latex.outDir": "%WORKSPACE_FOLDER%",
-    "latex-workshop.latex.jobname": "TCC",
     "latex-workshop.latex.recipes": [
         {
-            "name": "Build",
+            // Sequência completa, definida no cabeçalho `% arara:` de src/main.tex
+            "name": "Build (arara)",
             "tools": [
-                "latexmk"
+                "arara"
             ]
         },
         {
-            "name": "Fresh Build",
+            // Uma única passada do lualatex, sem biber/índice
+            "name": "Rascunho rápido",
             "tools": [
-                "latexmkgg"
-            ]
-        },
-        {
-            "name": "Build (Stop Mode)",
-            "tools": [
-                "latexmk-stopmode"
-            ]
-        },
-        {
-            "name": "Soft Clean up",
-            "tools": [
-                "cleanup_soft"
-            ]
-        },
-        {
-            "name": "Hard Clean up",
-            "tools": [
-                "cleanup_hard"
+                "lualatex"
             ]
         }
     ],
     "latex-workshop.latex.tools": [
         {
-            "name": "latexmk",
-            "command": "latexmk",
+            "name": "arara",
+            "command": "arara",
             "args": [
-                "-f",
-                "-interaction=nonstopmode",
-                "-file-line-error"
-            ],
-            "env": {
-                "WORKSPACE_FOLDER": "%WORKSPACE_FOLDER%"
-            }
-        },
-        {
-            "name": "latexmkgg",
-            "command": "latexmk",
-            "args": [
-                "-gg",
-                "-interaction=nonstopmode",
-                "-file-line-error"
-            ],
-            "env": {
-                "WORKSPACE_FOLDER": "%WORKSPACE_FOLDER%"
-            }
-        },
-        {
-            "name": "latexmk-stopmode",
-            "command": "latexmk",
-            "args": [
-                "-f-",
-                "-file-line-error"
-            ],
-            "env": {
-                "WORKSPACE_FOLDER": "%WORKSPACE_FOLDER%"
-            }
-        },
-        {
-            "name": "cleanup_soft",
-            "command": "latexmk",
-            "args": [
-                "-c"
+                "--verbose",
+                "%DOCFILE_EXT%"
             ],
             "env": {}
         },
         {
-            "name": "cleanup_hard",
-            "command": "latexmk",
+            "name": "lualatex",
+            "command": "lualatex",
             "args": [
-                "-C"
+                "--synctex=1",
+                "--interaction=nonstopmode",
+                "--file-line-error",
+                "%DOCFILE%"
             ],
             "env": {}
         }

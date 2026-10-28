@@ -70,39 +70,41 @@ Para compilar este projeto _offline_, você precisará de uma distribuição $\L
 
 1.  Clique em **Usar este template** no Github e crie um novo repositório.
   ![](https://i.imgur.com/adlAwja.png)
-2.  **Configure seus dados:** Abra o arquivo `includes/preamble.tex` e preencha os metadados do seu trabalho (título, autor, orientador, instituição, etc.).
+2.  **Configure seus dados:** Abra o arquivo `src/includes/preamble.tex` e preencha os metadados do seu trabalho (título, autor, orientador, instituição, etc.).
 3.  **Escreva seu conteúdo:** Apague os arquivos de exemplo no diretório `src/chapters/` e crie seus próprios arquivos `.tex` para cada capítulo. Lembre-se de incluí-los no arquivo principal `src/main.tex`.
 4.  **Adicione suas referências:** Coloque seu arquivo `.bib` (ou múltiplos arquivos) no diretório `src/bib/`. O template está configurado para carregar todos os arquivos `.bib` que encontrar nesse diretório.
-5.  **Insira suas imagens:** Adicione seus arquivos de imagem (PNG, JPG, PDF) no diretório `img/`.
+5.  **Insira suas imagens:** Adicione seus arquivos de imagem (PNG, JPG, PDF) no diretório `src/img/`.
 
 ## Compilação
 
-Este projeto foi pensado para uso com [`latexmk`](https://mgeier.github.io/latexmk.html), que está disponível nas principais distribuições LaTeX. Para compilar o projeto, utilize o comando `latexmk`:
+Este projeto é compilado com o [`arara`](https://islandoftex.gitlab.io/arara/), que está incluído no TeX Live e no MacTeX (requer Java). A sequência de compilação fica no cabeçalho de `src/main.tex`, nas linhas que começam com `% arara:`:
 
-```bash
-latexmk
+```latex
+% arara: lualatex: { ... }
+% arara: biber
+% arara: makeindex
+% arara: lualatex: { ... }
+% arara: lualatex: { ... }
 ```
 
-Algumas opções estão disponíveis:
+O `arara` executa exatamente esses passos, nessa ordem, e para no primeiro erro. Para compilar, rode a partir do diretório `src/`:
 
 ```bash
-# Limpar arquivos auxiliares
-latexmk -c
-
-# Limpar todos os arquivos auxiliares
-latexmk -C
-
-# Limpar arquivos auxiliares e compilar em seguida
-latexmk -gg
-# equivalente a:
-latexmk -c && latexmk
+cd src
+arara main.tex
 ```
 
-Configurações avançadas podem ser feitas através do arquivo [`.latexmkrc`](https://docs.overleaf.com/managing-projects-and-files/the-latexmkrc-file).
+O resultado é o arquivo `src/main.pdf`. Para limpar os arquivos auxiliares, use o comando _Clean up auxiliary files_ do LaTeX Workshop ou:
+
+```bash
+git clean -X src/
+```
+
+Para mudar a compilação (por exemplo, adicionar um passo), edite as diretivas `% arara:` em `src/main.tex`.
 
 ### Compilação "manual"
 
-Ferramentas como o `latexmk` existem e foram utilizadas neste _template_ porque uma compilação completa de LaTeX não é exatamente determinística. Isso porque ela não é um processo único, mas sim a orquestração de várias ferramentas necessárias para chegar ao produto final.
+Ferramentas como o `arara` (utilizado neste _template_) e o `latexmk` existem porque uma compilação completa de LaTeX não é exatamente determinística. Isso porque ela não é um processo único, mas sim a orquestração de várias ferramentas necessárias para chegar ao produto final.
 
 Esse processo começa sempre com a invocação de um **compilador** LaTeX (como `pdflatex`, `xelatex` ou `lualatex`) e um arquivo principal (por exemplo, `main.tex`). O compilador então fará uma compilação inicial do conteúdo do arquivo `main.tex`, registrando todas as informações relevantes nos chamados arquivos auxiliares (como `main.aux`, `main.log` ou `main.blg`). Em documentos simples, isso pode ser o suficiente para a produção de um PDF final (`main.pdf`).
 
@@ -139,13 +141,11 @@ A organização dos arquivos foi pensada para ser intuitiva e escalável:
 
 ```
 .
-├── .latexmkrc          # Configuração da compilação (latexmk).
-├── TCC.pdf             # O resultado final compilado.
-├── build/              # Arquivos auxiliares da compilação.
 ├── README.md           # Este arquivo.
 │
 └── src/                # Projeto LaTeX.
-    ├── main.tex          # Arquivo principal que une todo o documento.
+    ├── main.tex          # Arquivo principal; o cabeçalho `% arara:` define a compilação.
+    ├── main.pdf          # O resultado final compilado.
     │
     ├── bib/              # Coloque seus arquivos .bib aqui.
     │   └── references.bib

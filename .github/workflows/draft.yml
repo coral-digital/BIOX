@@ -20,10 +20,10 @@ jobs:
         with:
           texlive_version: latest
           run: |
-            latexmk -file-line-error -halt-on-error -interaction=nonstopmode
+            cd src && arara --verbose main.tex
 
       - name: Renomear Artefato
-        run: mv TCC.pdf preview.pdf
+        run: mv src/main.pdf preview.pdf
 
       - name: Disponibilizar PDF como Artefato
         uses: actions/upload-artifact@v7
