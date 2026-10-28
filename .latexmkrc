@@ -22,8 +22,8 @@ ensure_path("BIBINPUTS", "$ROOT/src/bib//");
 
 
 # 0: no pdf | 1: $pdflatex | 2: $ps2pdf | 3: $dvipdf | 4: $lualatex | 5: $xelatex + $xdvipdfmx
-$pdf_mode = 1;
-# $pdf_mode = 4;
+# $pdf_mode = 1;
+$pdf_mode = 4;
 
 $show_time = 1; # Prints execution time
 $clean_full_ext .= " pdf";
@@ -33,7 +33,7 @@ $clean_full_ext .= " pdf";
 
 # $bibtex_use = 1: keep bbl-file on cleanup (`latexmk -c`).
 # $bibtex_use = 2: delete bbl-file on cleanup
-$bibtex_use = 2;
+$bibtex_use = 1;
 
 
 
