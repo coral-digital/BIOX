@@ -1,0 +1,25 @@
+% Viscosidade × tensão superficial: medidas brutas e resíduos do modelo mistura + semana (paradoxo de Simpson).
+% Dados: \dadosfig/F8_pontos.csv.
+\begin{tikzpicture}
+    \def\w{6.43cm}\def\h{3.9cm}\def\sx{1.6cm}
+    \begin{axis}[
+        bx, title={(a)}, width=\w, height=\h,
+        xlabel={Viscosidade newtoniana (\unit{\centipoise})}, ylabel={Tensão superficial (\unit{\milli\newton\per\metre})},
+        legend columns=2, transpose legend, legend pos=north west, legend style={column sep=4pt},
+    ]
+        \pgfplotsinvokeforeach{B0,B10,B20,B30,B40,B50,B100}{
+            \addplot[bx pontos, color=bx#1, filtro={mistura}{#1}] table[x=eta, y=ts]{\dadosfig/F8_pontos.csv};
+            \addlegendentry{#1}
+        }
+    \end{axis}
+    \begin{axis}[
+        bx, title={(b)}, at={(\w+\sx,0)}, width=\w, height=\h,
+        xlabel={Resíduo da viscosidade (\unit{\centipoise})}, ylabel={Resíduo da tensão (\unit{\milli\newton\per\metre})},
+        xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+        bx zero x, bx zero y,
+    ]
+        \pgfplotsinvokeforeach{B0,B10,B20,B30,B40,B50,B100}{
+            \addplot[bx pontos, color=bx#1, filtro={mistura}{#1}] table[x=eta_res, y=ts_res]{\dadosfig/F8_pontos.csv};
+        }
+    \end{axis}
+\end{tikzpicture}

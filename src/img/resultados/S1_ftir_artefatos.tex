@@ -1,0 +1,44 @@
+% Artefatos do FTIR: área C=O das réplicas, banda negativa no HATR e ombro C=O na troca de resolução.
+% Dados: \dadosfig/S1a_pontos.csv, S1a_ajuste.csv, S1b_hatr.csv, S1c_series.csv, S1c_rotulos.csv e S1c_guias.csv
+% (rótulos afastados para y de 0,96 a 1,08 e altura de 3,6 cm).
+\begin{tikzpicture}
+    \def\w{3.4cm}\def\h{3.6cm}\def\sx{1.75cm}
+    \begin{axis}[
+        bx, title={(a)}, width=\w, height=\h,
+        xmin=-7, xmax=107, xtick={0,20,...,100},
+        xlabel={Biodiesel nominal (\% v/v)}, ylabel={Área C=O (ATR)},
+        legend pos=south east,
+    ]
+        \addplot[bx ajuste, forget plot] table[x=x, y=y]{\dadosfig/S1a_ajuste.csv};
+        \node[bx anotacao, anchor=north west, align=left] at (axis cs:53,3.2) {ajuste\\quadrático};
+        \pgfplotsinvokeforeach{B0,B10,B20,B30,B40,B50,B100}{
+            \addplot[bx pontos, mark size=1.2pt, color=bx#1, forget plot, filtro={serie}{#1}] table[x=pct, y=area]{\dadosfig/S1a_pontos.csv};
+        }
+        \addplot[bx pontos, mark=diamond*, mark size=2.2pt, color=bxlaranja, filtro={serie}{replica}] table[x=pct, y=area]{\dadosfig/S1a_pontos.csv};
+        \addlegendentry{réplicas B10A--C}
+    \end{axis}
+    \begin{axis}[
+        bx, title={(b)}, at={(\w+\sx,0)}, width=\w, height=\h,
+        x dir=reverse, xmin=1650, xmax=1820, xtick={1650,1700,...,1800}, ymax=0.06,
+        xlabel={Número de onda (\unit{\cmi})}, ylabel={Absorbância (HATR)},
+    ]
+        \addplot[color=bxazulclaro, line width=0.6pt, filtro={classe}{normal}] table[x=nu, y=A]{\dadosfig/S1b_hatr.csv};
+        \addplot[color=bxcritico, line width=0.8pt, filtro={classe}{negativa}] table[x=nu, y=A]{\dadosfig/S1b_hatr.csv};
+        \node[bx anotacao, anchor=south west] at (axis cs:1815,0.014) {datas normais};
+        \node[bx anotacao, anchor=west, align=left] at (axis cs:1747,-0.18) {banda\\negativa};
+    \end{axis}
+    \begin{axis}[
+        bx, bx datas mensais, title={(c)}, at={(2*\w+2*\sx,0)}, width=\w, height=\h,
+        xmin=2026-07-15, xmax=2026-10-28, ymin=0.96, ymax=1.08,
+        yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2, /pgf/number format/fixed zerofill},
+        ylabel={A$_{1715}$/A$_{1742}$\\relativo ao início}, ylabel style={align=center},
+        clip=false,
+    ]
+        \draw[bx evento] (axis cs:2026-09-21,0.96) -- (axis cs:2026-09-21,1.08);
+        \pgfplotsinvokeforeach{B40,B50,B100}{
+            \addplot[bx linha, color=bx#1, filtro={mistura}{#1}] table[x=data, y=r]{\dadosfig/S1c_series.csv};
+        }
+        \addplot[bx guias] table[x=data, y=y]{\dadosfig/S1c_guias.csv};
+        \addplot[bx rotulos] table[x=data, y=y, meta=rotulo]{\dadosfig/S1c_rotulos.csv};
+    \end{axis}
+\end{tikzpicture}

@@ -1,0 +1,31 @@
+% Artefato do viscosímetro: curvas de fluxo do B0 e leitura a 330 s⁻¹ de todas as misturas.
+% Dados: \dadosfig/F4a_curvas.csv, F4b_series.csv, F4b_rotulos.csv e F4b_guias.csv
+% (rótulos afastados para y de 2,25 a 4,15 e altura de 4,0 cm).
+\begin{tikzpicture}
+    \def\w{6.08cm}\def\h{4.0cm}\def\sx{1.55cm}
+    \begin{axis}[
+        bx, title={(a)}, width=\w, height=\h,
+        xlabel={Taxa de cisalhamento (\unit{\psec})}, ylabel={Viscosidade aparente (\unit{\centipoise})},
+        ytick distance=0.5, legend pos=north east,
+    ]
+        \addplot[color=bxazulclaro, line width=0.6pt, mark=*, mark size=0.8pt, filtro={classe}{normal}]
+            table[x=taxa, y=visc]{\dadosfig/F4a_curvas.csv};
+        \addlegendentry{28/07 a 17/09}
+        \addplot[color=bxcritico, line width=0.8pt, mark=*, mark size=0.8pt, filtro={classe}{artefato}]
+            table[x=taxa, y=visc]{\dadosfig/F4a_curvas.csv};
+        \addlegendentry{25/09 a 22/10}
+    \end{axis}
+    \begin{axis}[
+        bx, bx datas mensais, title={(b)}, at={(\w+\sx,0)}, width=\w, height=\h,
+        xmin=2026-07-20, xmax=2026-10-28, ymin=2.25, ymax=4.15,
+        ylabel={Viscosidade a \qty{330}{\psec} (\unit{\centipoise})},
+        clip=false,
+    ]
+        \bxfaixav{2026-09-21}{2026-10-25}
+        \pgfplotsinvokeforeach{B0,B10,B20,B30,B40,B50,B100}{
+            \addplot[bx linha, color=bx#1, filtro={mistura}{#1}] table[x=data, y=visc_last]{\dadosfig/F4b_series.csv};
+        }
+        \addplot[bx guias] table[x=data, y=y]{\dadosfig/F4b_guias.csv};
+        \addplot[bx rotulos] table[x=data, y=y, meta=rotulo]{\dadosfig/F4b_rotulos.csv};
+    \end{axis}
+\end{tikzpicture}

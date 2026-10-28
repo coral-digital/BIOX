@@ -1,0 +1,38 @@
+% Tensão superficial: séries semanais com as falhas grosseiras e medidas do B10 e das réplicas.
+% Dados: \dadosfig/F5a_series.csv, F5a_rotulos.csv e F5a_guias.csv (rótulos afastados para y de 14 a 30 e altura de 4,2 cm),
+% F5a_falhas.csv e F5b_b10.csv.
+\begin{tikzpicture}
+    \def\h{4.2cm}
+    \begin{axis}[
+        bx, bx datas mensais, title={(a)}, width=8.0cm, height=\h,
+        xmin=2026-07-20, xmax=2026-10-28, ymin=14, ymax=30,
+        ylabel={Tensão superficial (\unit{\milli\newton\per\metre})},
+        clip=false,
+    ]
+        \pgfplotsinvokeforeach{B0,B10,B20,B30,B40,B50,B100}{
+            \addplot[bx linha, color=bx#1, filtro={mistura}{#1}] table[x=data, y=ts]{\dadosfig/F5a_series.csv};
+        }
+        \addplot[bx guias] table[x=data, y=y]{\dadosfig/F5a_guias.csv};
+        \addplot[bx rotulos] table[x=data, y=y, meta=rotulo]{\dadosfig/F5a_rotulos.csv};
+        % Falhas grosseiras, presas à borda do eixo, com o valor lido (posição do texto na coluna ancora)
+        \addplot[only marks, mark=x, mark size=2.4pt, line width=0.9pt, color=bxcritico, point meta=explicit symbolic,
+            visualization depends on={value \thisrow{ancora} \as \ancora},
+            nodes near coords, every node near coord/.style={bx anotacao, text=bxcritico, anchor=\ancora, inner sep=2pt}]
+            table[x=data, y=y, meta=rotulo]{\dadosfig/F5a_falhas.csv};
+    \end{axis}
+    \begin{axis}[
+        bx, title={(b)}, at={(10.6cm,0)}, width=3.9cm, height=\h,
+        xmin=-0.6, xmax=6.6, xtick={0,...,6}, xticklabels={B10, A, B, C, D, E, F},
+        xmajorgrids=false, ymin=22.5, ymax=28,
+        xlabel={B10 e réplicas}, ylabel={Tensão superficial (\unit{\milli\newton\per\metre})},
+        legend pos=north west,
+    ]
+        \addplot[bx pontos, color=bxB10, filtro={tipo}{principal}] table[x=x, y=ts]{\dadosfig/F5b_b10.csv};
+        \addlegendentry{B10}
+        \addplot[bx pontos, mark=diamond*, mark size=2.6pt, color=bxlaranja, filtro={tipo}{replica}] table[x=x, y=ts]{\dadosfig/F5b_b10.csv};
+        \addlegendentry{réplica}
+        \addplot[only marks, mark=diamond, mark size=2.2pt, line width=0.6pt, color=bxlaranja, filtro={tipo}{remedida}]
+            table[x=x, y=ts]{\dadosfig/F5b_b10.csv};
+        \addlegendentry{réplica remedida}
+    \end{axis}
+\end{tikzpicture}

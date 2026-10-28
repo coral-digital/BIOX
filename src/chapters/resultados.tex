@@ -1,7 +1,8 @@
 \chapter{Resultados e Discussão} \label{chap:resultados}
 
 % Números: data/analise_dados_brutos/bx_pipeline_dados_brutos.py (tabelas em cache/variance_decomp.csv,
-% performance.csv, trends_mdc.csv e trends_extra.csv). Figuras: src/img/resultados/.
+% performance.csv, trends_mdc.csv e trends_extra.csv). Figuras: src/img/resultados/*.tex (pgfplots), com os
+% dados em src/img/resultados/dados/.
 % TODO: seções sobre artefatos de medição (H3), correlação entre propriedades e recomendações de protocolo.
 
 Este capítulo apresenta as medidas feitas nas sete misturas (B0, B10, B20, B30, B40, B50 e B100) ao longo de 13 semanas de armazenamento, de 20/07 a 22/10/2026, e as discute à luz das hipóteses do trabalho. A \autoref{sec:composicao} trata do efeito da composição (H1); a \autoref{sec:desempenho} quantifica, para cada técnica, quanto do sinal medido se deve à composição, ao dia de medição e ao ruído; e a \autoref{sec:envelhecimento} avalia se houve envelhecimento detectável no período (H2).
@@ -27,7 +28,7 @@ A \autoref{fig:composicao} mostra, para cada técnica, a média de cada mistura 
     \caption{Efeito do teor de biodiesel nas propriedades medidas}
     \label{fig:composicao}
     \centering
-    \includegraphics[width=\textwidth]{img/resultados/F2_composicao.pdf}
+    \input{img/resultados/F2_composicao.tex}
     \legend{(a) Viscosidade newtoniana, até 17/09; (b) tensão superficial; (c) área da banda C=O no FTIR-ATR; (d) absorbância em \qty{450}{\nano\metre}, descontado o branco; (e) T$_{50}$ da termogravimetria, só corridas normais. Pontos: média entre semanas; barras: desvio-padrão entre semanas; linhas: ajuste indicado em cada painel, sobre as médias em (a) e sobre as medidas individuais nos demais.}
     \fonte{Elaboração própria.}
 \end{figure}
@@ -51,7 +52,7 @@ A \autoref{fig:ftir-pca} mostra que a composição domina o espectro de FTIR com
     \caption{Espectros de FTIR-ATR e análise de componentes principais}
     \label{fig:ftir-pca}
     \centering
-    \includegraphics[width=\textwidth]{img/resultados/F3_ftir_espectros_pca.pdf}
+    \input{img/resultados/F3_ftir_espectros_pca.tex}
     \legend{(a) Espectro médio de cada mistura nas 14 datas; (b) escores dos 98 espectros nos dois primeiros componentes, coloridos pela mistura como em (a); (c) pesos dos dois primeiros componentes nas regiões usadas.}
     \fonte{Elaboração própria.}
 \end{figure}
@@ -67,7 +68,7 @@ A \autoref{fig:variancia} decompõe a variância de cada variável segundo o mod
     \caption{Partição da variância de cada variável entre composição, dia de medição e resíduo}
     \label{fig:variancia}
     \centering
-    \includegraphics[width=\textwidth]{img/resultados/F7_decomposicao_variancia.pdf}
+    \input{img/resultados/F7_decomposicao_variancia.tex}
     \legend{Modelo aditivo da \autoref{eq:modelo-aditivo}, ajustado apenas às semanas em que todas as misturas foram medidas. À direita, a razão entre a amplitude das médias das misturas e a MDC.}
     \fonte{Elaboração própria.}
 \end{figure}
@@ -115,7 +116,7 @@ Para cada marcador e para B0, B50 e B100, a variação no período foi estimada 
     \caption{Variação dos marcadores ao longo do armazenamento, em unidades de MDC}
     \label{fig:envelhecimento}
     \centering
-    \includegraphics[width=\textwidth]{img/resultados/F6_envelhecimento_MDC.pdf}
+    \input{img/resultados/F6_envelhecimento_MDC.tex}
     \legend{Desvio de cada medida em relação à média das três primeiras datas, dividido pela MDC da técnica (\autoref{tab:desempenho}); a faixa sombreada corresponde a $\pm 1$~MDC. (a) Viscosidade newtoniana, até 17/09; (b) tensão superficial; (c) área da banda C=O; (d) razão A$_{1715}$/A$_{1742}$; (e) razão A$_{450}$/A$_{400}$; (f) T$_{50}$, só corridas normais. Em (d) e (e), o B0 não é mostrado porque não contém ésteres nem carotenoides.}
     \fonte{Elaboração própria.}
 \end{figure}
