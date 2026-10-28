@@ -80,11 +80,11 @@ Para compilar este projeto _offline_, você precisará de uma distribuição $\L
 Este projeto é compilado com o [`arara`](https://islandoftex.gitlab.io/arara/), que está incluído no TeX Live e no MacTeX (requer Java). A sequência de compilação fica no cabeçalho de `src/main.tex`, nas linhas que começam com `% arara:`:
 
 ```latex
-% arara: lualatex: { ... }
+% arara: pdflatex: { ... }
 % arara: biber
 % arara: makeindex
-% arara: lualatex: { ... }
-% arara: lualatex: { ... }
+% arara: pdflatex: { ... }
+% arara: pdflatex: { ... }
 ```
 
 O `arara` executa exatamente esses passos, nessa ordem, e para no primeiro erro. Para compilar, rode a partir do diretório `src/`:

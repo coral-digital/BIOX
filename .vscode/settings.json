@@ -49,10 +49,10 @@
             ]
         },
         {
-            // Uma única passada do lualatex, sem biber/índice
+            // Uma única passada do pdflatex, sem biber/índice
             "name": "Rascunho rápido",
             "tools": [
-                "lualatex"
+                "pdflatex"
             ]
         }
     ],
@@ -67,8 +67,8 @@
             "env": {}
         },
         {
-            "name": "lualatex",
-            "command": "lualatex",
+            "name": "pdflatex",
+            "command": "pdflatex",
             "args": [
                 "--synctex=1",
                 "--interaction=nonstopmode",
