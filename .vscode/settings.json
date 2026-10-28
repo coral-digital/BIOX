@@ -39,8 +39,13 @@
     /// COMPILAÇÃO
     /// -----------
     "latex-workshop.latex.search.rootFiles.include": [
-        "main.tex"
+        "src/main.tex"
     ],
+    // Roda o latexmk da raiz, para que ele leia o .latexmkrc
+    "latex-workshop.latex.build.fromWorkspaceFolder": true,
+    // Onde o .latexmkrc coloca o PDF ($out_dir e $jobname)
+    "latex-workshop.latex.outDir": "%WORKSPACE_FOLDER%",
+    "latex-workshop.latex.jobname": "TCC",
     "latex-workshop.latex.recipes": [
         {
             "name": "Build",

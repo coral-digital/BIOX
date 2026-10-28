@@ -1,19 +1,20 @@
 use File::Basename;
-my $ROOT = dirname(__FILE__);
+use Cwd 'abs_path';
+# Caminho absoluto da raiz do repositório (onde está este arquivo)
+my $ROOT = abs_path(dirname(__FILE__));
 
-@default_files=('main.tex');
+@default_files=("$ROOT/src/main.tex");
 
-# $jobname = "TCC";
-# $out_dir = ".";
-# $aux_dir = "build";
+# Compila a partir de src/, já que os caminhos no .tex são relativos a ele
+$do_cd = 1;
+
+$jobname = "TCC";
+# Absolutos: com $do_cd, caminhos relativos seriam resolvidos a partir de src/
+$out_dir = "$ROOT";
+$aux_dir = "$ROOT/build";
 
 
-if (defined $ENV{WORKSPACE_FOLDER} && length $ENV{WORKSPACE_FOLDER}) {
-    my $proot = $ENV{WORKSPACE_FOLDER};
-    ensure_path("BIBINPUTS", "$proot/bib//");
-} else {
-    ensure_path("BIBINPUTS", "$ROOT/bib//");
-}
+ensure_path("BIBINPUTS", "$ROOT/src/bib//");
 
 
 # set_tex_cmds("--shell-escape --synctex=1 %O %S");

@@ -1,173 +1,109 @@
-# Template LaTeX para Trabalhos Acadêmicos (ABNT)
+# TCC BX — Plano final (escopo A)
 
-Um modelo de projeto $\LaTeX$ completo e pronto para uso, destinado à elaboração de trabalhos acadêmicos como teses, dissertações e monografias, em estrita conformidade com as normas da ABNT.
+Oct 27, 2026 · @Heliton
 
-Este projeto utiliza a classe `abnTeX2` e o sistema de bibliografia `biblatex-abnt`  para garantir a máxima fidelidade às normas, permitindo que o autor se concentre exclusivamente no conteúdo do seu trabalho.
+O TCC passa a responder o que técnicas de bancada detectam em misturas BX — composição e envelhecimento natural — e com que limite. A base de dados fica congelada nas medidas até 22–23/10/2026 (13 semanas); não depende de novos experimentos.
 
-## Visualização
+## Pergunta, título e hipóteses
 
-O template gera um documento elegante, com tipografia profissional e todos os elementos pré e pós-textuais exigidos pela ABNT, pronto para impressão ou submissão digital.
+Pergunta: em 13 semanas de armazenamento natural, quais técnicas de bancada (viscosidade, tensão superficial, FTIR, UV-Vis, TG) distinguem a composição das misturas BX e detectam envelhecimento acima do erro de medição?
 
-> [!TIP]
-> **Exemplo: [`main.pdf`](https://github.com/hellmrf/monografia-abnt-latex-template/releases/latest/download/main.pdf)**
+Título, duas opções para a orientadora:
 
-## Principais Funcionalidades
+1. Sensibilidade de técnicas físico-químicas de bancada à composição e ao envelhecimento natural de misturas diesel–biodiesel (BX)
+2. Composição sim, envelhecimento não: o que técnicas de bancada detectam em misturas diesel–biodiesel armazenadas por 13 semanas
 
-- **🪄 Compilação Automática com Github Actions:** O projeto será compilado automaticamente sempre que um novo `git push` for enviado (_preview_ temporário) ou sempre que uma nova [_Github Release_](https://docs.github.com/pt/repositories/releasing-projects-on-github/managing-releases-in-a-repository) for publicada (resultado anexado permanentemente à _release_).
-- **✍ Foco no Conteúdo:** A filosofia do projeto é separar o conteúdo da formatação. Escreva seus capítulos em arquivos `.tex` dedicados e deixe que o template cuide do resto.
-- **✔ Totalmente compatível com a ABNT:** Baseado na classe `abnTeX2`, uma referência na comunidade acadêmica brasileira.
-- **📚 Gerenciamento de Bibliografia Moderno:** Utiliza `biblatex` com `biber`, permitindo um controle robusto e flexível das citações e referências.
-- **⚙ Estrutura Modular e Organizada:** A separação em diretórios (`chapters`, `includes`, `bib`, `img`) torna o projeto limpo e fácil de manter, mesmo para documentos extensos.
-- **🎓 Exemplos Didáticos Reais:** O modelo é preenchido com uma tese fictícia que demonstra o uso de recursos essenciais:
-   - **Capítulo 1:** Uma introdução histórica real sobre $\TeX$ e $\LaTeX$.
-   - **Capítulos 2, 3 e 4:** Exemplos práticos aplicados a diversas áreas (Química, Físico-Química, IA, Física), com uso intensivo de equações, figuras, tabelas e citações para você consultar e aprender.
+Hipóteses:
 
-## Pré-requisitos
+- **H1 — Composição.** As propriedades seguem regras de mistura com o teor de biodiesel; FTIR e UV-Vis quantificam o teor. Já sustentada pelos dados.
+- **H2 — Envelhecimento.** Em 13 semanas, à temperatura ambiente e em frasco fechado, as variações ficam abaixo da mudança mínima detectável (MDC) de cada técnica. O B0 é o controle negativo.
+- **H3 — Artefatos.** Tendências aparentes e correlações entre propriedades vêm do sistema de medição, e verificações simples as identificam: linearidade da curva de fluxo, B0 como controle, branco do cristal, razões dentro do mesmo espectro.
 
-Este projeto está configurado para ser compilado automaticamente via Github Actions. Contudo, ele também está configurado para o fluxo de trabalho _offline_.
+MDC = 1,96 × √2 × s, com s = desvio-padrão residual entre semanas (modelo aditivo mistura + semana). É a menor diferença entre duas medidas que o laboratório consegue distinguir do ruído com 95% de confiança.
 
-### Integração e Entrega Contínuas (Github Actions)
+## Resultado em uma tabela
 
-Este repositório está configurado para compilar o projeto automaticamente via [Github Actions](https://docs.github.com/pt/actions/get-started/understand-github-actions). Existem dois meios para disparar uma nova compilação:
+FTIR, UV-Vis e viscosidade medem bem a composição; nenhuma técnica mostra envelhecimento do B100 que se sustente contra o ruído e o controle B0. Esta tabela é o núcleo dos resultados e a Tabela 2 do TCC.
 
-#### Preview Temporário
+| Técnica | Menor diferença de teor que distingue (p.p. de biodiesel) | MDC | Variação do B100 no período (em MDC) | Veredito |
+| --- | --- | --- | --- | --- |
+| FTIR — área C=O (ATR) | 3,6 (validação cruzada: erro 1,8) | 0,23 | −0,7 | Melhor técnica para composição |
+| UV-Vis — A450 | 5,5 | 0,082 | −2,1, degrau em 04/09 em todos os poços | Composição sim; queda vem do volume no poço |
+| Viscosidade newtoniana, até 17/09 | 13 | 0,13 cP (≈4%) | −0,2 (7 semanas válidas) | Composição sim; dados de 25/09 em diante inválidos |
+| TG — T50, sem corridas deslocadas | 29 | 21 °C | +0,3 (12 semanas, p = 0,56) | Composição sim; 31% das corridas deslocadas por artefato |
+| Tensão superficial (anel) | > 100 | 2,6 mN/m | −1,2, mas o B0 também cai; B100 − B0 não significativo (p = 0,07) | Não serve com o protocolo atual |
+| FTIR — ombro C=O A1715/A1742 (oxidação) | — | 0,007 | +0,6, igual em todas as misturas | Oxidação não detectada |
+| UV-Vis — forma A450/A400 (carotenoides) | — | 0,023 | 0,0 | Pigmento intacto |
 
-Sempre que novas alterações na _branch_ `main` forem enviadas para o Github (normalmente via `git push origin main`), o fluxo de rascunho (`.github/workflows/draft.yml`) será disparado.
+No FTIR, OH (3200–3600 cm⁻¹), =C–H cis (3008 cm⁻¹) e trans C=C (968 cm⁻¹) também não mudam. Correlações entre técnicas: r = 0,7–0,99 com todas as misturas juntas, |r| ≤ 0,38 depois de retirar mistura e semana (crítico ≈ 0,34) — a associação é só composição. O TG agora cobre 12 datas (13/07–08/10); sem as corridas deslocadas, o T50 do B100 varia +6 °C (IC 95%: −17 a +36 °C), sem tendência. PCA dos espectros FTIR: o 1º componente explica 97% e é o teor de biodiesel; os seguintes são artefatos na região C–H.
 
-Ele fará a compilação do projeto usando [TeXlive](https://github.com/xu-cheng/texlive-action/tree/v3) e anexará o PDF como artefato do fluxo de trabalho. Por padrão, os artefatos ficarão disponíveis por 15 dias.
+## Sumário do texto
 
-Para acompanhar o progresso da compilação ou ver o resultado final, basta verificar a aba [Actions](/actions) do repositório e fazer o _download_ do artefato `latex-preview`.
+Os resultados se organizam por H1–H3; todas as figuras já existem em BIOX/analise\_dados\_brutos (F1–F8 no texto, S1–S3 no apêndice). Meta: 30–40 páginas, 8 figuras, 4 tabelas.
 
-![](https://i.imgur.com/Tv3Spfj.png)
+| Seção | O que diz | Figuras e tabelas | Situação |
+| --- | --- | --- | --- |
+| 1. Introdução (\~3 p.) | BX e armazenamento; lacuna: monitorar envelhecimento natural com técnicas de bancada; pergunta e H1–H3 | — | A escrever |
+| 2. Fundamentação | Autoxidação (curta); regras de mistura; marcadores FTIR e UV; repetibilidade e MDC; séries curtas (Theil–Sen, Mann–Kendall), paradoxo de Simpson, PCA | — | A escrever |
+| 3. Parte experimental, como executada | 7 misturas, frasco único, alíquotas semanais, réplicas B10A–F; equipamentos e condições reais; tratamento de dados | F1 linha do tempo; Tabela 1 inventário | Confirmar no laboratório |
+| 4.1 Composição (H1) | Viscosidade, FTIR, UV-Vis e TG seguem regras de mistura; tensão quase não separa B0–B50; PCA = teor de éster (97%) | F2 composição; F3 espectros e PCA | Pronto |
+| 4.2 Desempenho das técnicas | Quanto de cada sinal é composição, dia ou ruído; MDC e menor diferença de teor | F7 partição da variância; Tabela 2 (a tabela acima) | Pronto |
+| 4.3 Envelhecimento (H2) | Nenhum marcador do B100 passa de 1 MDC de forma que o B0 não acompanhe | F6 desvios em MDC; Tabela 3 tendências | Pronto |
+| 4.4 Artefatos de medição (H3) | Offset do viscosímetro, falhas do anel, background do FTIR, caminho óptico na microplaca | F4 viscosidade; F5 tensão; S1–S3; Tabela 4 (abaixo) | Confirmar no laboratório |
+| 4.5 Correlação entre propriedades | r = 0,75 entre viscosidade e tensão vem da composição; residual r = 0,15 (p = 0,27) | F8 Simpson | Pronto |
+| 4.6 Recomendações de protocolo | O que um laboratório de controle deve medir, com que verificação e frequência | Tabela 4 | A escrever |
+| 5. Conclusões | Resposta a H1–H3; limitações (um frasco por mistura, 13 semanas, sem referência lacrada); perspectivas | — | A escrever |
 
-#### Versão Permanente
+Tabela 4 — artefatos encontrados e a verificação que os pega:
 
-Também é possível tornar o resultado permanente publicando uma [_Github Release_](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
+| Técnica | Artefato | Como aparece | Verificação / correção |
+| --- | --- | --- | --- |
+| Viscosímetro | Offset de torque a partir de 25/09 | Curva de fluxo deixa de ser plana; todas as misturas e o B0 sobem 13–24% | Exigir curva τ × γ̇ linear pela origem; autozero; óleo padrão no dia; usar a inclinação, não um ponto |
+| Viscosímetro | Banho não registrado | Coluna Bath = EEEE; sonda 18–31 °C sem efeito nos valores | Registrar a temperatura do banho em cada corrida |
+| Tensão (anel) | Leituras impossíveis ou muito baixas | 103–106 mN/m (4 vezes); 15,0, 15,9 e 21,7 mN/m | Triplicata com anel flambado; aceitar só se dp < 0,3 mN/m |
+| Tensão (anel) | Sensor de temperatura travado | T = 40,00 exato a partir de 29/09 | Conferir sensor; anotar T do banho |
+| FTIR HATR | Background com resíduo de éster | Banda C=O negativa no B0 em 4 datas | Espectro do cristal limpo antes de cada amostra (linha reta) |
+| FTIR | Resolução mudou em 23/09 | Degrau na forma da C=O em todas as misturas | Fixar parâmetros de aquisição no método |
+| UV-Vis (microplaca) | Amostra pura satura abaixo de \~360 nm | 232/270 nm inacessíveis | Diluir em solvente e usar cubeta de quartzo |
+| UV-Vis (microplaca) | Volume no poço varia | A450 cai \~8% em 04/09 em todos os poços | Usar razões dentro do espectro (A450/A400) ou volume aferido |
+| TG | Curvas deslocadas a partir de 13/08 | 26 de 84 corridas, em todas as misturas e no B0: T50 25–94 °C menor e quase sem resíduo a 400 °C | Mesmo cadinho, tampa, vazão e massa (15 ± 1 mg) em toda corrida; repetir quando o B0 sair da faixa |
 
-Cada nova _Release_ publicada disparará o fluxo de compilação "release" (`.github/workflows/release.yml`), que fará:
+## Pendências com o laboratório
 
-1. Criação de uma `git tag` que congela a versão atual do código-fonte do projeto e pode ser recuperada no futuro
-2. Compilação do projeto LaTeX
-3. Upload do PDF final como artefato do _Release_
-4. Atualização da tag `latest` para apontar para a nova versão
+Nenhuma muda a conclusão; todas mudam frases da Parte experimental ou da discussão dos artefatos. Vale perguntar tudo de uma vez à Isabela e a quem operou cada equipamento.
 
-O repositório manterá o histórico das _Releases_ publicadas, sendo que cada versão específica conterá o PDF final e o código-fonte exato que gerou aquela compilação. Esse histórico de compilações permite visualizar claramente a evolução do projeto e recuperar qualquer versão antiga. Portanto, **recomendamos publicar _Releases_ com alguma frequência**.
+- [ ] Viscosidade: a que temperatura foi medida? Os valores (B100 3,52 cP; B0 2,45 cP) batem com a literatura a 40 °C, mas o banho não foi registrado.
+- [ ] Viscosímetro: o que mudou entre 17/09 e 25/09 (spindle, autozero, limpeza do copo, operador)?
+- [ ] FTIR: por que a resolução passou de 2 para 4 cm⁻¹ em 23/09?
+- [ ] Réplicas B10A–F: são preparos independentes, com os mesmos lotes de diesel e biodiesel? O FTIR estima 7–9% de biodiesel nas B10A/B/C, contra 11% no B10 principal.
+- [ ] Tensão: a pasta de 21/09 está vazia, e o B0 de 28/09 na planilha (24,83 mN/m) não tem arquivo bruto; o bruto de 29/09 deu 103,7.
+- [ ] Biodiesel: matéria-prima e se tem antioxidante — isso ajuda a explicar a estabilidade em 13 semanas.
+- [ ] UV-Vis: volume pipetado por poço e se mudou em 04/09.
+- [ ] TG: o que mudou a partir de 13/08 (cadinho, tampa, vazão de ar, como a amostra foi colocada)? 31% das corridas saem deslocadas, inclusive no B0.
+- [ ] Armazenamento: frasco (vidro âmbar?), volume inicial, temperatura da sala, quantas vezes cada frasco foi aberto por semana.
 
-Para publicar uma nova _Release_, siga [estas instruções](https://docs.github.com/pt/repositories/releasing-projects-on-github/managing-releases-in-a-repository#creating-a-release).
+## Cronograma proposto
 
-### Offline
+Seis semanas até a entrega, supondo 07/12 (a confirmar com a orientadora); as datas abaixo são proposta, ajustáveis.
 
-Para compilar este projeto _offline_, você precisará de uma distribuição $\LaTeX$ completa instalada em seu sistema. Recomenda-se:
+- [ ] Até 03/11 — respostas às pendências do laboratório; base congelada
+- [ ] Até 10/11 — Parte experimental e Resultados 4.1–4.3 redigidos
+- [ ] Até 17/11 — Resultados 4.4–4.6 e Conclusões
+- [ ] Até 24/11 — Introdução e Fundamentação enxutas; versão completa para a orientadora
+- [ ] Até 01/12 — revisão da orientadora incorporada
+- [ ] 07/12 — entrega
 
-- Distribuição $\LaTeX$:
-   - [MiKTeX](https://miktex.org/) (mais amigável de usar); ou
-   - [TeX Live](https://www.tug.org/texlive/) (mais previsível e melhor para automação); ou
-   - [MacTeX](https://www.tug.org/mactex/) (para macOS).
-- O backend de bibliografia [Biber](https://ctan.org/pkg/biber) (geralmente incluído no TeX Live e MacTeX).
-- Um editor de $\LaTeX$, como o [Visual Studio Code](https://code.visualstudio.com/) com a extensão [LaTeX Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop), ou o [TeXstudio](https://www.texstudio.org/).
+Opcional, meio dia de bancada: medir um óleo padrão e as 7 misturas no viscosímetro depois de autozero e checagem do spindle. Se as curvas voltarem a ser planas, o artefato fica comprovado como instrumental — um parágrafo a mais, sem mudar o escopo.
 
-## Como Utilizar
+## O que sai do projeto original
 
-1.  Clique em **Usar este template** no Github e crie um novo repositório.
-  ![](https://i.imgur.com/adlAwja.png)
-2.  **Configure seus dados:** Abra o arquivo `includes/preamble.tex` e preencha os metadados do seu trabalho (título, autor, orientador, instituição, etc.).
-3.  **Escreva seu conteúdo:** Apague os arquivos de exemplo no diretório `chapters/` e crie seus próprios arquivos `.tex` para cada capítulo. Lembre-se de incluí-los no arquivo principal `main.tex`.
-4.  **Adicione suas referências:** Coloque seu arquivo `.bib` (ou múltiplos arquivos) no diretório `bib/`. O template está configurado para carregar todos os arquivos `.bib` que encontrar nesse diretório.
-5.  **Insira suas imagens:** Adicione seus arquivos de imagem (PNG, JPG, PDF) no diretório `img/`.
+Tudo abaixo vira perspectiva em uma frase nas Conclusões; nada disso tem dados ou cabe no prazo.
 
-## Compilação
+- “Causalidade” → “associação e limites de detecção”: um frasco por mistura e dados observacionais não sustentam causalidade.
+- PLS, PLS-DA e redes neurais: não há classes de envelhecimento nem variação temporal real para modelar.
+- ANOVA de dois fatores com Tukey: sem réplicas a interação mistura × tempo não é testável; entram o modelo aditivo, Theil–Sen e Mann–Kendall.
+- UV 232/268 nm: inacessível na microplaca com amostra pura; entra a região visível (carotenoides).
+- Cinética de TG (energia de ativação): exige várias taxas de aquecimento; o TG entra com T10, T50 e T90.
+- Calor de combustão, condutividade, massa específica, acidez, Rancimat e PetroOxy: sem dados.
 
-Este projeto foi pensado para uso com [`latexmk`](https://mgeier.github.io/latexmk.html), que está disponível nas principais distribuições LaTeX. Para compilar o projeto, utilize o comando `latexmk`:
-
-```bash
-latexmk
-```
-
-Algumas opções estão disponíveis:
-
-```bash
-# Limpar arquivos auxiliares
-latexmk -c
-
-# Limpar todos os arquivos auxiliares
-latexmk -C
-
-# Limpar arquivos auxiliares e compilar em seguida
-latexmk -gg
-# equivalente a:
-latexmk -c && latexmk
-```
-
-Configurações avançadas podem ser feitas através do arquivo [`.latexmkrc`](https://docs.overleaf.com/managing-projects-and-files/the-latexmkrc-file).
-
-### Compilação "manual"
-
-Ferramentas como o `latexmk` existem e foram utilizadas neste _template_ porque uma compilação completa de LaTeX não é exatamente determinística. Isso porque ela não é um processo único, mas sim a orquestração de várias ferramentas necessárias para chegar ao produto final.
-
-Esse processo começa sempre com a invocação de um **compilador** LaTeX (como `pdflatex`, `xelatex` ou `lualatex`) e um arquivo principal (por exemplo, `main.tex`). O compilador então fará uma compilação inicial do conteúdo do arquivo `main.tex`, registrando todas as informações relevantes nos chamados arquivos auxiliares (como `main.aux`, `main.log` ou `main.blg`). Em documentos simples, isso pode ser o suficiente para a produção de um PDF final (`main.pdf`).
-
-Contudo, é muito mais frequente que o conteúdo seja dinâmico e dependa do conteúdo posterior (como índices, listas de figuras, enumeração de flutuantes, etc). Como o compilador lê o arquivo `main.tex` de cima para baixo, ele marca que o conteúdo daquelas partes precisa ser preenchido no futuro. Ao final da compilação, quando o conteúdo estiver disponível, os valores serão então salvos nos arquivos de log e o programa chegará ao fim do arquivo `main.tex` e será encerrado.
-
-Nesse momento, todos os valores dinâmicos terão sido registrados nos arquivos de log. Por exemplo, o título de cada seção do documento terá sido registrado e poderá ser usado para a construção de um sumário; cada referência bibliográfica utilizada foi registrada para ser consultada na bibliografia mais tarde.
-
-O próximo passo natural é compilar a bibliografia. Como sabemos todas as vezes que comandos do `biblatex` foram utilizados e todas as referências citadas, podemos usar o `biber` para extrair os dados de cada chave das bases `*.bib` e gerar o conteúdo atualizado das citações e da bibliografia conforme as regras do projeto. Isso será registrado em arquivos log (como `main.blg`, `main.bcf` e `main.bbl`).
-
-Contudo, embora vários logs tenham sido atualizados, o arquivo `main.pdf` que foi produzido ainda não reflete essas mudanças! É necessário, portanto, uma nova compilação. Neste caso, os comandos são:
-
-```bash
-pdflatex main.tex
-biber main
-pdflatex main.tex
-```
-
-Neste momento, o `main.pdf` pode estar pronto, ou o compilador pode ter registrado avisos no `log`. Pela dúvida, é comum usar, como padrão, a seguinte cadeia de comandos:
-
-```bash
-pdflatex main.tex
-biber main
-pdflatex main.tex
-pdflatex main.tex
-```
-
-Isso, na maioria das vezes, será suficiente para gerar um `main.pdf` finalizado. É importante sempre verificar os avisos registrados pelo compilador no log (`main.log`) e procurar pelo termo `Please`.
-
-<!-- A maioria dos editores de $\LaTeX$ modernos, como o VS Code com a extensão [LaTeX Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop), automatiza esse processo com um único comando de compilação. -->
-
-## Estrutura do Projeto
-
-A organização dos arquivos foi pensada para ser intuitiva e escalável:
-
-```
-.
-├── main.tex            # Arquivo principal que une todo o documento.
-├── main.pdf            # O resultado final compilado.
-├── README.md           # Este arquivo.
-│
-├── bib/                # Coloque seus arquivos .bib aqui.
-│   └── references.bib
-│
-├── chapters/           # O conteúdo do seu trabalho. Cada capítulo em um arquivo.
-│   ├── intro.tex
-│   ├── exemplos.tex
-│   └── instrucoes.tex
-│
-├── img/                # Armazene todas as suas imagens aqui.
-│   └── ...
-│
-└── includes/           # Configuração e estrutura do template.
-    ├── preamble.tex      # Pacotes, metadados e configurações globais.
-    ├── pretextual.tex    # Gerencia os elementos pré-textuais (capa, listas, etc.).
-    ├── postextual.tex    # Gerencia os elementos pós-textuais (apêndices, anexos).
-    └── custom-commands.tex # Defina seus próprios comandos aqui.
-```
-
-## Agradecimentos
-
-Este modelo só é possível graças ao trabalho voluntário e à dedicação da comunidade de software livre. Um agradecimento especial:
-
-- Aos desenvolvedores do **LaTeX**, por um sistema robusto de qualidade tipográfica inigualável.
-- À equipe do projeto **abnTEX2**, pela excelência na implementação das normas da ABNT, possibilitando a criação de trabalhos elegantes e padronizados.
-
-## Licença
-
-Este projeto é distribuído sob a licença *LaTeX project public license (LPPL) 1.3c*. O uso é livre para todos os fins e modificações são permitidas, desde que o novo produto seja distribuído publicamente sob a mesma licença e contenha os créditos originais. Veja o arquivo [`LICENSE`](./LICENSE) para mais detalhes.
+O diagnóstico inicial de 27/10, feito só com a planilha, continua na segunda aba; os números dele que mudaram com os dados brutos estão corrigidos aqui.

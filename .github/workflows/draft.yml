@@ -23,7 +23,7 @@ jobs:
             latexmk -pdf -file-line-error -halt-on-error -interaction=nonstopmode
 
       - name: Renomear Artefato
-        run: mv main.pdf preview.pdf
+        run: mv TCC.pdf preview.pdf
 
       - name: Disponibilizar PDF como Artefato
         uses: actions/upload-artifact@v7
