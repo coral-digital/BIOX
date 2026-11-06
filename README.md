@@ -5,6 +5,18 @@
 
 O TCC passa a responder o que técnicas de bancada detectam em misturas BX — composição e envelhecimento natural — e com que limite. A base de dados fica congelada nas medidas até 22–23/10/2026 (13 semanas); não depende de novos experimentos.
 
+## Como reproduzir
+
+Todas as figuras e tabelas geradas do TCC saem dos dados brutos em `data/` (viscosidade, tensão superficial, FTIR, UV-Vis e TG):
+
+1. Da raiz do repositório, rode `uv run data/analise_dados_brutos/bx_pipeline_dados_brutos.py`. É preciso ter `uv` e `pdftotext` (poppler-utils), e o script leva uns 20 s. Ele lê os brutos, refaz toda a estatística e grava:
+   - `src/figuras/dados/`: os dados de cada figura (`<nome>_*.csv`) e os números escritos nelas (`valores.tex`);
+   - `src/tabelas/`: as tabelas `tab_desempenho`, `tab_variacao` e `tab_pca_integrada`;
+   - `data/analise_dados_brutos/conferencia_texto.csv`: cada número citado no texto com o valor recalculado e o estado (OK, DIVERGE ou VER).
+2. Compile `src/main.tex` com `cd src && arara main.tex`. Cada figura é um arquivo pgfplots `src/figuras/<nome>.tex`, com o mesmo nome do `\label{fig:<nome>}` e da seção `fig:<nome>` do script.
+
+As saídas do passo 1 são versionadas. Por isso o GitHub Actions compila o PDF sem rodar Python.
+
 ## Pergunta, título e hipóteses
 
 Pergunta: em 13 semanas de armazenamento natural, quais técnicas de bancada (viscosidade, tensão superficial, FTIR, UV-Vis, TG) distinguem a composição das misturas BX e detectam envelhecimento acima do erro de medição?
@@ -40,7 +52,7 @@ No FTIR, OH (3200–3600 cm⁻¹), =C–H cis (3008 cm⁻¹) e trans C=C (968 cm
 
 ## Sumário do texto
 
-Os resultados se organizam por H1–H3; todas as figuras já existem em BIOX/analise\_dados\_brutos (F1–F8 no texto, S1–S3 no apêndice). Meta: 30–40 páginas, 8 figuras, 4 tabelas.
+Os resultados se organizam por H1–H3; as figuras são geradas pelo pipeline (ver *Como reproduzir*). Meta: 30–40 páginas, 8 figuras, 4 tabelas.
 
 | Seção | O que diz | Figuras e tabelas | Situação |
 | --- | --- | --- | --- |

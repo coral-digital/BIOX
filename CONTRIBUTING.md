@@ -71,8 +71,8 @@ Para compilar este projeto _offline_, você precisará de uma distribuição $\L
 1.  Clique em **Usar este template** no Github e crie um novo repositório.
   ![](https://i.imgur.com/adlAwja.png)
 2.  **Configure seus dados:** Abra o arquivo `src/includes/preamble.tex` e preencha os metadados do seu trabalho (título, autor, orientador, instituição, etc.).
-3.  **Escreva seu conteúdo:** Apague os arquivos de exemplo no diretório `src/chapters/` e crie seus próprios arquivos `.tex` para cada capítulo. Lembre-se de incluí-los no arquivo principal `src/main.tex`.
-4.  **Adicione suas referências:** Coloque seu arquivo `.bib` (ou múltiplos arquivos) no diretório `src/bib/`. O template está configurado para carregar todos os arquivos `.bib` que encontrar nesse diretório.
+3.  **Escreva seu conteúdo:** cada capítulo é um arquivo em `src/capitulos/`, incluído no arquivo principal `src/main.tex`.
+4.  **Adicione suas referências:** as referências ficam em `src/referencias.bib`, carregado pelo `biblatex` em `src/includes/preamble.tex`.
 5.  **Insira suas imagens:** Adicione seus arquivos de imagem (PNG, JPG, PDF) no diretório `src/img/`.
 
 ## Compilação
@@ -82,7 +82,6 @@ Este projeto é compilado com o [`arara`](https://islandoftex.gitlab.io/arara/),
 ```latex
 % arara: pdflatex: { ... }
 % arara: biber
-% arara: makeindex
 % arara: pdflatex: { ... }
 % arara: pdflatex: { ... }
 ```
@@ -141,26 +140,26 @@ A organização dos arquivos foi pensada para ser intuitiva e escalável:
 
 ```
 .
-├── README.md           # Este arquivo.
+├── README.md             # Plano do TCC e como reproduzir as figuras.
+├── data/                 # Dados brutos (IV, UV, TG, Visco, Tensão Super, VISCxTS).
+│   └── analise_dados_brutos/
+│       ├── bx_pipeline_dados_brutos.py   # Único lugar onde se calcula: brutos → figuras, tabelas e conferência.
+│       └── conferencia_texto.csv         # Cada número do texto com o valor recalculado.
 │
-└── src/                # Projeto LaTeX.
-    ├── main.tex          # Arquivo principal; o cabeçalho `% arara:` define a compilação.
-    ├── main.pdf          # O resultado final compilado.
-    │
-    ├── bib/              # Coloque seus arquivos .bib aqui.
-    │   └── references.bib
-    │
-    ├── chapters/         # O conteúdo do seu trabalho. Cada capítulo em um arquivo.
-    │   ├── intro.tex
-    │   └── instrucoes.tex
-    │
-    ├── img/              # Armazene todas as suas imagens aqui.
-    │   └── ...
-    │
-    └── includes/         # Configuração e estrutura do template.
-        ├── preamble.tex    # Pacotes, metadados e configurações globais.
-        ├── pretextual.tex  # Gerencia os elementos pré-textuais (capa, listas, etc.).
-        └── postextual.tex  # Gerencia os elementos pós-textuais (apêndices, anexos).
+└── src/                  # Projeto LaTeX.
+    ├── main.tex            # Arquivo principal; o cabeçalho `% arara:` define a compilação.
+    ├── comandos-tcc.tex    # Pacotes e comandos dos capítulos (\pendente, \rascunho).
+    ├── referencias.bib     # Referências (biblatex-abnt).
+    ├── pretextuais/        # Capa, ficha, folha de aprovação, resumo, abstract, siglas, símbolos.
+    ├── capitulos/          # Um arquivo por capítulo.
+    ├── tabelas/            # tab_desempenho, tab_variacao e tab_pca_integrada são geradas pelo pipeline.
+    ├── figuras/            # Uma figura pgfplots por \label{fig:<nome>}.
+    │   └── dados/            # CSVs e valores.tex gravados pelo pipeline (não editar à mão).
+    └── includes/           # Configuração do documento.
+        ├── preamble.tex      # Pacotes e configurações globais.
+        ├── graficos.tex      # Estilo comum das figuras (pgfplots).
+        ├── pretextual.tex    # Ordem dos elementos pré-textuais.
+        └── postextual.tex    # Referências.
 ```
 
 ## Agradecimentos
