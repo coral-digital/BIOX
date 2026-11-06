@@ -729,3 +729,243 @@ tabela('tab_pca_integrada',
        'tab:pca-integrada','lccccccc',
        r'Mistura & Semanas & PC1 (\%) & PC2 (\%) & \makecell{PCs para\\90\%} & $K$ & Silhueta & \makecell{$r$(PC1,\\semana)}',lin,
        r'Variáveis de entrada: PC1 e PC2 das PCAs feitas por mistura com os espectros de ATR e de HATR (700 a 1800 e 2800 a 3050~cm$^{-1}$), as curvas de TG de todas as corridas (40 a 400~\textdegree C) e os espectros de UV-Vis (360 a 600~nm, descontado o branco), mais a viscosidade (ponto a 330~s$^{-1}$) e a tensão superficial, padronizadas dentro de cada mistura. Usadas só as semanas com as seis técnicas. $K$-médias sobre os componentes que somam 90\% da variância, com $K$ escolhido pela silhueta média, preferindo o menor $K$ a menos de 0,10 da melhor silhueta. O sinal do PC1 é arbitrário em cada mistura.')
+
+
+# ==================== conferência dos números do texto ====================
+# Cada número citado no texto (resumo, abstract, capítulos 3 a 5) e nas tabelas escritas à mão (tab:inventario,
+# tab:artefatos, tab:sintese), com o valor recalculado aqui a partir dos dados brutos. "texto" é o número como está escrito
+# (vírgula decimal); o valor calculado é arredondado com as mesmas casas decimais. OK = iguais; DIVERGE = diferentes;
+# VER = afirmação que não é um número único (faixa, padrão, versão anterior da análise) e precisa de leitura humana.
+# Saída: data/analise_dados_brutos/conferencia_texto.csv (versionado) e, no terminal, só o que não está OK.
+
+CONF=[]
+def confere(onde,oque,texto,calc,nota=''):
+    if isinstance(calc,pd.Timestamp):
+        cs=calc.strftime('%d/%m'); ok=cs==texto
+    elif texto.startswith('<'):
+        lim=float(texto[1:].replace(',','.')); cs=f'{calc:.4f}'.replace('.',','); ok=calc<lim
+    elif texto.startswith('>'):
+        lim=float(texto[1:].replace(',','.')); cs=f'{calc:.1f}'.replace('.',','); ok=calc>lim
+    else:
+        nd=len(texto.split(',')[1]) if ',' in texto else 0
+        cs=f'{calc:.{nd}f}'
+        if float(cs)==0: cs=cs.lstrip('-')
+        cs=cs.replace('.',','); ok=cs==texto.replace('−','-')
+        cs=cs.replace('-','−')
+    CONF.append(dict(onde=onde,oque=oque,texto=texto,calculado=cs,estado='OK' if ok else 'DIVERGE',nota=nota))
+def ver(onde,oque,texto,calculado,nota='',ok=None):   # ok: resultado de uma comparação exata, quando houver
+    CONF.append(dict(onde=onde,oque=oque,texto=texto,calculado=calculado,estado='VER' if ok is None else ('OK' if ok else 'DIVERGE'),nota=nota))
+P=pd.read_csv(cpath('performance.csv')).set_index('var'); D=pd.read_csv(cpath('variance_decomp.csv')).set_index('var')
+T=pd.read_csv(cpath('trends_mdc.csv')); Tx=pd.read_csv(cpath('trends_extra.csv'))
+def tr(tec,b,c,tab=T): return tab[(tab.tecnica==tec)&(tab.blend==b)][c].iloc[0]
+TV,TT,TC,TO,TA,TR,TG_='Viscosidade newtoniana (cP), até 17/09','Tensão superficial (mN/m)','FTIR área C=O (ATR)','FTIR ombro C=O A1715/A1742','UV-Vis A450','UV-Vis A450/A400','TG T50 (°C), corridas normais'
+W=pd.read_csv(cpath('weekly_merged.csv'),parse_dates=['d_visc','d_ts','d_ir','d_uv'])
+CMP=RES['composicao']; PM=RES['pca-marcadores']; FP=RES['ftir-pca']
+Tall=pd.read_csv(cpath('ts_runs.csv'),parse_dates=['date']); TGa=pd.read_csv(cpath('tg_all.csv'),parse_dates=['date'])
+dc=lambda a,b: CORR[(CORR.a==a)&(CORR.b==b)].iloc[0]
+
+# calibração inversa do teor pela área C=O, deixando uma data de fora (mesmo cálculo da seção ir_pca)
+Am=F[F.atr_ok&F.blend.isin(order)]; err=[]
+for dte in Am.date.unique():
+    tr_,te_=Am[Am.date!=dte],Am[Am.date==dte]; err+=list(np.polyval(np.polyfit(tr_.A_CO,tr_.pct,2),te_.A_CO)-te_.pct)
+rmsep=np.sqrt(np.mean(np.square(err)))
+
+# --- resumo, abstract e conclusões
+confere('resumo; 4.2; 4.7','FTIR: menor diferença de teor distinguível (p.p.)','3,6',P.loc['A_CO','minB'])
+confere('resumo; 4.1; 4.7; 5','FTIR: erro da calibração do teor, validação por data (p.p.)','1,8',rmsep)
+confere('5','FTIR: menor diferença de teor ("cerca de")','4',P.loc['A_CO','minB'])
+confere('resumo; 4.5; 5','r viscosidade × tensão, todas as misturas juntas','0,75',dc('eta','ts').r)
+confere('resumo; 4.5; 5','r viscosidade × tensão, resíduos','0,13',dc('eta','ts').r_res)
+
+# --- capítulo 3
+datas=pd.concat([Tr.date,Vr.date,TGm.date,Fi.date,Ue.date])
+confere('3.2','primeira data de medição','07/07',datas.min()); confere('3.2','última data de medição','23/10',datas.max())
+confere('3.2','última semana do período (semana 0 = 20/07)','13',W.w.max())
+confere('tab:inventario','viscosidade: corridas das sete misturas','92',len(Vr))
+confere('tab:inventario','tensão: medidas das sete misturas','92',len(Tr))
+confere('tab:inventario','FTIR: espectros das sete misturas (sem exportações "_1")','194',(~Fi.key.str.endswith('_1')).sum())
+confere('tab:inventario','UV-Vis: espectros das sete misturas','84',len(Ue))
+confere('tab:inventario','TG: corridas das sete misturas','85',TGa.blend.isin(order).sum())
+confere('3.3.1; tab:artefatos','viscosímetro: menor temperatura gravada (média da corrida, °C)','22',Vr.T_mean.min())
+confere('3.3.1; tab:artefatos','viscosímetro: maior temperatura gravada (média da corrida, °C)','30',Vr.T_mean.max())
+confere('3.3.5','TG: massa inicial média (mg)','18,5',TGm.w0.mean())
+imp=Tall[Tall['mean']>100]['mean']
+confere('3.5; 4.4; tab:artefatos','tensão: leituras impossíveis (> 100 mN/m)','4',len(imp))
+confere('3.5; 4.4; tab:artefatos','tensão: menor leitura impossível (mN/m)','103',imp.min()); confere('3.5; 4.4; tab:artefatos','tensão: maior leitura impossível (mN/m)','106',imp.max())
+tsv=lambda b,d: Tall[(Tall.blend==b)&(Tall.date==d)]['mean'].min()
+confere('3.5','tensão baixa: B10 em 13/10 (mN/m)','14,99',tsv('B10','2026-10-13')); confere('3.5','tensão baixa: B40 em 22/10 (mN/m)','15,89',tsv('B40','2026-10-22'))
+confere('3.5','tensão baixa: B100 em 05/10 (mN/m)','21,68',tsv('B100','2026-10-05'))
+inc=[(b,d) for b,d in [('B100','2026-10-05')] if Tr[(Tr.blend==b)&(Tr.date==d)].ok.all()]
+ver('3.5','tensão: as três leituras baixas foram excluídas','15,0; 15,9; 21,7 excluídas','incluída na análise: '+', '.join(f'{b} {d[8:]}/{d[5:7]}' for b,d in inc) if inc else 'as três excluídas',
+    'regra do pipeline: faixa 20–32 mN/m mais a lista TS_EXCLUIDAS')
+confere('3.5; 4.1; 4.4; tab:artefatos','TG: corridas deslocadas','26',TGm['shift'].sum()); confere('3.5; 4.1; 4.4; tab:artefatos','TG: corridas das sete misturas no período','84',len(TGm))
+confere('3.6; 4.1','PCA do FTIR: espectros','98',FP['n'])
+
+# --- 4.1 composição
+c=CMP['eta_slope']; confere('4.1','viscosidade média do B0 (cP)','2,45',c['medias'][0]); confere('4.1','viscosidade média do B100 (cP)','3,52',c['medias'][100]); confere('4.1','R² de ln(viscosidade) × teor','0,990',c['r2'])
+c=CMP['ts']; mb=c['medias'].drop(100)
+confere('4.1','tensão: menor média de B0 a B50 (mN/m)','24,2',mb.min()); confere('4.1','tensão: maior média de B0 a B50 (mN/m)','25,1',mb.max())
+confere('4.1','tensão: menor DP entre semanas de B0 a B50 (mN/m)','0,3',c['dp'].drop(100).min()); confere('4.1','tensão: maior DP entre semanas de B0 a B50 (mN/m)','1,1',c['dp'].drop(100).max())
+confere('4.1','tensão média do B100 (mN/m)','26,3',c['medias'][100]); confere('4.1','tensão média do B0 (mN/m)','24,9',c['medias'][0])
+confere('4.1','tensão: R² linear','0,274',c['r2']); confere('4.1','tensão: % da variância explicada pela reta','27',100*c['r2'])
+c=CMP['A_CO']; confere('4.1','área C=O média do B100','6,5',c['medias'][100]); confere('4.1','área C=O: R² quadrático','0,997',c['r2'])
+c=CMP['A450']; confere('4.1','A450 média do B0','0,07',c['medias'][0]); confere('4.1','A450 média do B100','1,55',c['medias'][100]); confere('4.1','A450: R² linear','0,991',c['r2'])
+c=CMP['T50_tg']; confere('4.1','T50 média do B0 (°C)','247',c['medias'][0]); confere('4.1','T50 média do B100 (°C)','320',c['medias'][100]); confere('4.1','T50: R² linear','0,853',c['r2'])
+dT=TGm[TGm['shift']].dT50
+confere('4.1; 4.4; tab:artefatos','TG: menor deslocamento da T50 (°C abaixo da referência)','25',-dT.max()); confere('4.1; 4.4; tab:artefatos','TG: maior deslocamento da T50 (°C)','94',-dT.min())
+Ul_=pd.read_csv(cpath('uv_long.csv'),parse_dates=['date']); Ul_=Ul_[Ul_.wl.between(380,520)]
+sb=(Ul_[Ul_.well=='B100'].groupby('wl').A.mean()-Ul_[Ul_.well=='Branco'].groupby('wl').A.mean()).dropna()
+from scipy.signal import find_peaks
+pk=sb.index[find_peaks(sb.values,prominence=0.01)[0]]
+ver('4.1','UV-Vis: bandas do B100 (nm)','425; 452; 480','; '.join(f'{x:.0f}' for x in pk),'máximos locais do espectro médio do B100 menos o branco; OK se a até 3 nm',
+    ok=len(pk)==3 and all(abs(a_-b_)<=3 for a_,b_ in zip(pk,[425,452,480])))
+confere('4.1; 4.6','PCA do FTIR: variância do PC1 (%)','97,3',100*FP['ev'][0]); confere('4.1; 4.6','PCA do FTIR: r(PC1, teor)','0,997',FP['r_pct'][0])
+confere('4.1; 4.6','PCA do FTIR: variância do PC2 (%)','1,5',100*FP['ev'][1]); confere('4.1','PCA do FTIR: r(PC2, teor)','−0,004',FP['r_pct'][1]); confere('4.1','PCA do FTIR: r(PC2, tempo)','−0,07',FP['r_sem'][1])
+
+# --- 4.2 desempenho
+dv=lambda k,c: D.loc[k,c]
+confere('4.2','FTIR área C=O: % da variância da composição','99,8',dv('FTIR área C=O (ATR)','comp')); confere('4.2','UV-Vis A450: % da variância da composição','99,2',dv('UV-Vis A450 (carotenoides)','comp'))
+confere('4.2; 4.7','UV-Vis A450: menor diferença de teor (p.p.)','5,5',P.loc['A450','minB'])
+confere('4.2','viscosidade newtoniana: % da variância da composição','97',dv('Viscosidade newtoniana (inclinação), até 17/09','comp'))
+confere('4.2; 4.7','viscosidade: MDC (cP)','0,13',P.loc['eta_slope','MDC']); confere('4.2; 4.7','viscosidade: menor diferença de teor (p.p.)','13',P.loc['eta_slope','minB'])
+confere('4.2; 4.7','TG: menor diferença de teor (p.p.)','29',P.loc['T50_tg','minB']); confere('4.2; 4.7','TG: MDC (°C)','21',P.loc['T50_tg','MDC'])
+confere('4.2','tensão: amplitude entre as médias das misturas (mN/m)','2,1',dv('Tensão superficial (sem falhas grosseiras)','span_B0_B100'))
+confere('4.2; 4.7','tensão: MDC (mN/m)','2,6',P.loc['ts','MDC']); confere('4.2','tensão: % da variância no resíduo ("metade")','50',dv('Tensão superficial (sem falhas grosseiras)','resid'))
+confere('4.2','viscosidade da planilha, todas as datas: % da variância do dia','25',dv('Viscosidade (planilha: ponto 330 s-1), todas as datas','date'))
+confere('4.2','viscosidade no ponto, até 17/09: amplitude/MDC','8,3',dv('Viscosidade ponto 330 s-1, até 17/09','span_over_MDC'))
+confere('4.2','viscosidade da planilha, todas as datas: amplitude/MDC','4,6',dv('Viscosidade (planilha: ponto 330 s-1), todas as datas','span_over_MDC'))
+confere('4.2','viscosidade no ponto, até 17/09: % da variância do dia','0,4',dv('Viscosidade ponto 330 s-1, até 17/09','date'))
+confere('4.2','TG sem deslocadas: % da composição','82',dv('TG T50, corridas normais','comp')); confere('4.2','TG com deslocadas: % da composição','35',dv('TG T50, todas as corridas','comp'))
+confere('4.2','TG sem deslocadas: MDC (°C)','21',dv('TG T50, corridas normais','MDC')); confere('4.2','TG com deslocadas: MDC (°C)','65',dv('TG T50, todas as corridas','MDC'))
+confere('4.2; 4.7','ombro C=O: MDC','0,0070',P.loc['r1715','MDC']); confere('4.2; 4.7','A450/A400: MDC','0,023',P.loc['r450_400','MDC'])
+confere('4.7','área C=O: MDC','0,23',P.loc['A_CO','MDC']); confere('4.7','A450: MDC','0,082',P.loc['A450','MDC'])
+
+# --- 4.3 envelhecimento
+confere('4.3','viscosidade B100: Δ (cP)','−0,03',tr(TV,'B100','delta')); confere('4.3; 4.7','viscosidade B100: Δ/MDC','−0,2',tr(TV,'B100','delta_MDC'))
+confere('4.3','viscosidade B100: p (MK)','0,90',tr(TV,'B100','MK_p')); confere('4.3','viscosidade B100: semanas da série','7',tr(TV,'B100','semanas'))
+confere('4.3','viscosidade B100: maior |Δ| compatível (MDC)','2,4',tr(TV,'B100','maxabsCI_MDC'))
+confere('4.3','tensão B100: queda (mN/m)','3,1',-tr(TT,'B100','delta')); confere('4.3; 4.7','tensão B100: Δ/MDC','−1,2',tr(TT,'B100','delta_MDC')); confere('4.3','tensão B100: p (MK)','<0,001',tr(TT,'B100','MK_p'))
+confere('4.3','tensão B50: queda (mN/m)','2,3',-tr(TT,'B50','delta')); confere('4.3','tensão B50: p (MK)','<0,001',tr(TT,'B50','MK_p'))
+confere('4.3','tensão B0: queda (mN/m)','1,3',-tr(TT,'B0','delta')); confere('4.3','tensão B0: p (MK)','0,11',tr(TT,'B0','MK_p'))
+tsw=W[W.ok==True].pivot_table(index='w',columns='blend',values='ts'); dl=(tsw['B100']-tsw['B0']).dropna()
+confere('4.3','tensão B100 − B0, semana a semana: p (MK)','0,07',stats.kendalltau(dl.index,dl.values).pvalue)
+confere('4.3; 4.7','área C=O B100: Δ/MDC','−0,7',tr(TC,'B100','delta_MDC')); confere('4.3','área C=O B100: p (MK)','0,39',tr(TC,'B100','MK_p'))
+confere('4.3','ombro C=O B50: p (MK)','0,002',tr(TO,'B50','MK_p')); confere('4.3','ombro C=O B100: p (MK)','0,001',tr(TO,'B100','MK_p'))
+confere('4.3','ombro C=O B50: Δ','0,004',tr(TO,'B50','delta')); confere('4.3','ombro C=O B100: Δ','0,004',tr(TO,'B100','delta'))
+A0=Am[Am.blend=='B100'].sort_values('date').r1715
+confere('4.3','ombro C=O B100: Δ em % do valor inicial (média das 3 primeiras datas)','4',100*tr(TO,'B100','delta')/A0.iloc[:3].mean())
+confere('4.3; 4.7','ombro C=O B100: Δ/MDC','0,6',tr(TO,'B100','delta_MDC'))
+rel=Am.pivot(index='date',columns='blend',values='r1715'); rel=rel/rel.iloc[:3].mean()-1
+confere('4.3','ombro C=O B20: última data acima do início (%)','4',100*rel['B20'].dropna().iloc[-1]); confere('4.3','ombro C=O B10: última data acima do início (%)','25',100*rel['B10'].dropna().iloc[-1])
+confere('4.3','ombro C=O B100: menor valor das 3 últimas datas acima do início (%)','3',100*rel['B100'].dropna().iloc[-3:].min()); confere('4.3','ombro C=O B100: maior valor das 3 últimas datas (%)','5',100*rel['B100'].dropna().iloc[-3:].max())
+dd=(rel['B100']-rel[['B10','B20','B30']].mean(axis=1)).dropna()
+confere('4.3','ombro C=O: B100 − média de B10–B30 (relativos): p (MK)','0,33',stats.kendalltau(range(len(dd)),dd.values).pvalue)
+s2=Am[(Am.blend=='B100')&(Am.res==2)].sort_values('date'); confere('4.3','ombro C=O B100, só a 2 cm-1: p (MK)','0,045',stats.kendalltau(s2.date.map(pd.Timestamp.toordinal),s2.r1715).pvalue)
+outros=[(b,r_) for b in ['B10','B20','B30','B40','B50'] for r_ in (2,4) for s_ in [Am[(Am.blend==b)&(Am.res==r_)]] if stats.kendalltau(s_.date.map(pd.Timestamp.toordinal),s_.r1715).pvalue<0.05]
+ver('4.3','ombro C=O: outras séries por resolução com p < 0,05','nenhuma',', '.join(f'{b} a {r_} cm-1' for b,r_ in outros) or 'nenhuma',ok=not outros)
+TOH,TCIS,TTR='FTIR OH (3150–3650 cm-1)','FTIR =C–H cis (h3008/h2925)','FTIR trans C=C (968 cm-1)'
+confere('4.3','O–H B100: Δ/MDC','0,4',tr(TOH,'B100','delta_MDC',Tx)); confere('4.3','O–H B100: p (MK)','0,13',tr(TOH,'B100','MK_p',Tx))
+confere('4.3','=C–H cis B50: Δ/MDC','0,4',tr(TCIS,'B50','delta_MDC',Tx)); confere('4.3','=C–H cis B50: p (MK)','0,04',tr(TCIS,'B50','MK_p',Tx)); confere('4.3','=C–H cis B100: p (MK)','0,33',tr(TCIS,'B100','MK_p',Tx))
+confere('4.3','C=C trans B100: Δ/MDC','0,7',tr(TTR,'B100','delta_MDC',Tx)); confere('4.3','C=C trans B100: p (MK)','0,03',tr(TTR,'B100','MK_p',Tx))
+confere('4.3','A450 B100: Δ','−0,18',tr(TA,'B100','delta')); confere('4.3; 4.7','A450 B100: Δ/MDC','−2,1',tr(TA,'B100','delta_MDC')); confere('4.3','A450 B100: p (MK)','0,09',tr(TA,'B100','MK_p'))
+confere('4.3','A450 B50: Δ','−0,09',tr(TA,'B50','delta')); confere('4.3','A450 B50: Δ/MDC','−1,1',tr(TA,'B50','delta_MDC')); confere('4.3','A450 B50: p (MK)','0,02',tr(TA,'B50','MK_p'))
+a=Ue.pivot(index='date',columns='blend',values='A450'); deg=100*(1-a.loc['2026-09-04']/a.loc['2026-08-26'])
+r4=100*(1-RES['a450_rel'].pivot(index='data',columns='mistura',values='r').loc['2026-09-04'])
+confere('4.3; 4.4; tab:artefatos','A450: menor queda de 26/08 para 04/09 em B20–B100 (%)','4',deg[['B20','B30','B40','B50','B100']].min(),
+        'em relação à média das 4 primeiras datas (fig:artefatos c): %.0f a %.0f%%'%(r4[['B20','B30','B40','B50','B100']].min(),r4[['B20','B30','B40','B50','B100']].max()))
+confere('4.3; 4.4; tab:artefatos','A450: maior queda de 26/08 para 04/09 em B20–B100 (%)','11',deg[['B20','B30','B40','B50','B100']].max())
+confere('4.3','A450: queda do B100 de 26/08 para 04/09 (%)','8',deg['B100']); confere('4.4','A450: queda do B10 de 26/08 para 04/09 (%)','>20',deg['B10'])
+confere('4.3; 4.7','A450/A400 B100: Δ/MDC','0,0',tr(TR,'B100','delta_MDC')); confere('4.3','A450/A400 B100: p (MK)','1,0',tr(TR,'B100','MK_p'))
+confere('4.3','B0: absorbância média em 400 nm','0,24',Ue[Ue.blend=='B0'].A400.mean()); confere('4.3','B0: absorbância média em 450 nm','0,07',Ue[Ue.blend=='B0'].A450.mean())
+Mr=P.loc['r450_400','MDC']
+for b,txt in [('B10','−3,3'),('B20','−1,8'),('B30','−1,2'),('B40','−1,7'),('B50','−0,8'),('B100','0'),('B0','−0,2')]:
+    s_=W[W.blend==b].dropna(subset=['r450_400']).sort_values('w'); sl=stats.theilslopes(s_.r450_400,s_.w,0.95)[0]; p_=stats.kendalltau(s_.w,s_.r450_400).pvalue
+    confere('4.3',f'A450/A400 {b}: Δ/MDC',txt,sl*(s_.w.max()-s_.w.min())/Mr)
+    if b not in ('B100','B0'): confere('4.3',f'A450/A400 {b}: p (MK)','<0,001',p_)
+confere('4.3','T50 B100: Δ (°C)','6',tr(TG_,'B100','delta')); confere('4.3','T50 B100: semanas da série','12',tr(TG_,'B100','semanas'))
+confere('4.3; 4.7','T50 B100: Δ/MDC','0,3',tr(TG_,'B100','delta_MDC')); confere('4.3','T50 B100: IC 95% inferior (°C)','−17',tr(TG_,'B100','lo')); confere('4.3','T50 B100: IC 95% superior (°C)','36',tr(TG_,'B100','hi'))
+confere('4.3; 4.7','T50 B100: p (MK)','0,56',tr(TG_,'B100','MK_p'))
+for tec,txt,nome in [(TR,'0,3','A450/A400'),(TO,'0,8','ombro C=O'),(TG_,'1,7','T50'),(TC,'2,1','área C=O'),(TV,'2,4','viscosidade')]:
+    confere('4.3',f'{nome} B100: maior |Δ| compatível (MDC)',txt,tr(tec,'B100','maxabsCI_MDC'))
+
+# --- 4.4 erros sistemáticos
+ok_=Vr[Vr.date<=VISC_VALIDA_ATE]; bad=Vr[Vr.date>VISC_VALIDA_ATE]
+confere('4.4','τ0 até 17/09: menor (D cm-2)','−0,3',ok_.eta_int.min()); confere('4.4','τ0 até 17/09: maior (D cm-2)','0,6',ok_.eta_int.max())
+d25=bad[bad.date==bad.date.min()]
+confere('4.4; tab:artefatos','τ0 a partir de 25/09: menor (D cm-2)','0,9',bad.eta_int.min(),'só em 25/09: %.1f a %.1f'%(d25.eta_int.min(),d25.eta_int.max()))
+confere('4.4; tab:artefatos','τ0 a partir de 25/09: maior (D cm-2)','2,8',bad.eta_int.max())
+confere('4.4','R² da reta τ × γ̇ a partir de 25/09: menor valor ("> 0,997")','0,997',bad.eta_r2.min())
+vl=Vr.pivot(index='date',columns='blend',values='visc_last'); sal=100*(vl.loc['2026-09-25']/vl.loc['2026-09-17']-1)
+confere('4.4; tab:artefatos; 5','leitura a 330 s-1, de 17/09 para 25/09: menor aumento (%)','11',sal.min()); confere('4.4; tab:artefatos; 5','idem: maior aumento (%)','29',sal.max())
+confere('4.4','leitura a 330 s-1 do B0 em 17/09 (cP)','2,46',vl.loc['2026-09-17','B0']); confere('4.4','idem em 25/09 (cP)','3,04',vl.loc['2026-09-25','B0'])
+confere('4.4','leitura a 330 s-1 do B100 em 17/09 (cP)','3,55',vl.loc['2026-09-17','B100']); confere('4.4','idem em 25/09 (cP)','4,07',vl.loc['2026-09-25','B100'])
+confere('4.4','tensão baixa: B10 (mN/m)','15,0',tsv('B10','2026-10-13')); confere('4.4','tensão baixa: B40 (mN/m)','15,9',tsv('B40','2026-10-22')); confere('4.4','tensão baixa: B100 (mN/m)','21,7',tsv('B100','2026-10-05'))
+confere('4.4; tab:artefatos','tensiômetro: início da temperatura fixa em 40,00 °C','29/09',pd.Timestamp(RES['eventos']['ts']))
+Sp=pickle.load(open(cpath('ir_specs.pkl'),'rb')); hb=F[(F.cell=='HATR')&(F.blend=='B0')&~F.key.str.endswith('_1')]
+neg=sorted({r_.date for _,r_ in hb.iterrows() for d_ in [Sp[r_.key]] if d_[(d_[:,0]>1650)&(d_[:,0]<1820),1].min()<-0.01})
+confere('4.4; tab:artefatos','HATR: datas com banda C=O negativa no B0','4',len(neg))
+confere('3.3.3; 4.4','FTIR: data da troca de resolução','23/09',pd.Timestamp(RES['eventos']['ftir']))
+confere('4.4','A450: data do degrau simultâneo','04/09',pd.Timestamp(RES['eventos']['uv']))
+confere('4.4','TG: primeira curva deslocada','13/08',pd.Timestamp(RES['eventos']['tg']))
+b0=TGm[TGm.blend=='B0'].sort_values('date'); ver('4.4','TG: sequência do B0 a partir de 03/09','deslocado 03/09 e 10/09; normal 17/09 e 24/09; deslocado 01/10 e 08/10',
+    '; '.join(f"{r_.date:%d/%m} {'deslocado' if r_['shift'] else 'normal'}" for _,r_ in b0[b0.date>='2026-09-01'].iterrows()),
+    ok=list(b0[b0.date>='2026-09-01']['shift'])==[True,True,False,False,True,True])
+N_,S_=TGm[~TGm['shift']],TGm[TGm['shift']]
+confere('4.4','TG: massa inicial média, corridas normais (mg)','18,7',N_.w0.mean()); confere('4.4','TG: massa inicial média, corridas deslocadas (mg)','18,1',S_.w0.mean())
+for v,txt in [('T10','37'),('T50','58'),('T90','60')]:
+    confere('4.4',f'TG: {v} das deslocadas abaixo das normais (diferença das médias, °C)',txt,N_[v].mean()-S_[v].mean())
+confere('4.4','TG: resíduo a 400 °C, corridas normais (%)','2,2',N_.res400.mean()); confere('4.4','TG: resíduo a 400 °C, corridas deslocadas (%)','0,5',S_.res400.mean())
+confere('4.7','TG: % de corridas deslocadas','31',100*TGm['shift'].mean()); ver('5','TG: "quase um terço das corridas"','quase um terço','%.0f%%'%(100*TGm['shift'].mean()),ok=0.28<TGm['shift'].mean()<1/3)
+
+# --- 4.5 correlações
+confere('4.5','viscosidade × tensão: n','54',dc('eta','ts').n); confere('4.5','viscosidade × tensão, resíduos: p','0,36',dc('eta','ts').p_res)
+confere('4.5','menor r com as misturas juntas','0,28',CORR.r.min()); confere('4.5','maior r com as misturas juntas','0,99',CORR.r.max())
+confere('4.5','maior |r| entre os resíduos','0,27',CORR.r_res.abs().max())
+sig=CORR[CORR.p_res<0.05]; confere('4.5','pares residuais com p < 0,05','2',len(sig))
+confere('4.5','resíduos tensão × A450: r','0,27',dc('ts','a450').r_res); confere('4.5','resíduos tensão × A450: p','<0,05',dc('ts','a450').p_res)
+confere('4.5','resíduos C=O × A450: r','−0,23',dc('co','a450').r_res); confere('4.5','resíduos C=O × A450: p','<0,05',dc('co','a450').p_res)
+confere('fig:correlacao (legenda)','|r| crítico a 5% "para cerca de 50 pares"','0,28',CORR_RCRIT,'calculado para n = %d (mediana do n dos pares)'%int(CORR.n.median()))
+Xp=pd.concat([pd.read_excel(os.path.join(RAW,'VISCxTS','Corr_VISCxTS.xlsx'),sheet_name=b).iloc[:,:3].set_axis(['data','visc','ts'],axis=1).assign(blend=b) for b in order])
+Xp=Xp[pd.to_datetime(Xp.data,errors='coerce').notna()].copy(); Xp['ord']=Xp.groupby('blend').cumcount()
+confere('4.5','planilha original: medidas','84',len(Xp)); confere('4.5','planilha original: r com todas juntas','0,35',np.corrcoef(Xp.visc,Xp.ts)[0,1])
+rin=Xp.groupby('blend').apply(lambda g: np.corrcoef(g.visc,g.ts)[0,1],include_groups=False)
+confere('4.5','planilha: menor r dentro de uma mistura','−0,34',rin.min()); confere('4.5','planilha: maior r dentro de uma mistura','0,27',rin.max())
+Zp=Xp.groupby('blend')[['visc','ts']].transform(lambda x:(x-x.mean())/x.std()); confere('4.5','planilha: r padronizando dentro da mistura','−0,03',np.corrcoef(Zp.visc,Zp.ts)[0,1])
+rw=Xp.groupby('ord').apply(lambda g: np.corrcoef(g.visc,g.ts)[0,1],include_groups=False)
+confere('4.5','planilha: menor r entre misturas nas 10 primeiras semanas','0,57',rw.iloc[:10].min()); confere('4.5','planilha: maior r entre misturas nas 10 primeiras semanas','0,97',rw.iloc[:10].max())
+ver('4.5','planilha: r entre misturas nas duas últimas semanas ("cai")','cai','; '.join('%.2f'%x for x in rw.iloc[10:]),ok=bool((rw.iloc[10:]<rw.iloc[:10].min()).all()))
+dn=W[(W.valid==True)&(W.ok==True)].dropna(subset=['eta_slope','ts'])
+rn=dn.groupby('blend').apply(lambda g: np.corrcoef(g.eta_slope,g.ts)[0,1],include_groups=False)
+confere('4.5','viscosidade newtoniana: menor r dentro de uma mistura (B30)','−0,58',rn.min()); confere('4.5','viscosidade newtoniana: maior r dentro de uma mistura (B100)','0,22',rn.max())
+ver('4.5','viscosidade newtoniana: mistura com menor e maior r','B30; B100',f'{rn.idxmin()}; {rn.idxmax()}',ok=(rn.idxmin(),rn.idxmax())==('B30','B100'))
+confere('4.5','viscosidade newtoniana: menor número de semanas por mistura','6',dn.groupby('blend').size().min()); confere('4.5','idem: maior','8',dn.groupby('blend').size().max())
+rbw=dn.groupby('w').apply(lambda g: np.corrcoef(g.eta_slope,g.ts)[0,1] if len(g)>=5 else np.nan,include_groups=False).dropna()
+confere('4.5','viscosidade newtoniana: menor r entre misturas numa semana','0,69',rbw.min()); confere('4.5','idem: maior','0,98',rbw.max())
+hv=RES['hatr-visc']
+ver('4.5','primeira rodada: r(PC1 do HATR por mistura, viscosidade a 330 s-1)','−0,60 a −0,75 em cinco misturas',
+    '; '.join(f'{r_.mistura} {r_.r:.2f}' for r_ in hv.itertuples()),'refeito com as PCAs da tab:pca-integrada; o sinal do PC1 é arbitrário')
+ver('4.6.2','UV-Vis desalinhado em até 17 dias numa primeira versão','17 dias','não reproduzível: refere-se a uma versão anterior da análise')
+
+# --- 4.6 PCA
+Pi=RES['pca-integrada']
+confere('4.6.2','PCA integrada: menor variância do PC1 (%)','29',Pi.pc1.min()); confere('4.6.2','PCA integrada: maior variância do PC1 (%)','37',Pi.pc1.max())
+confere('4.6.2','PCA integrada: menor nº de PCs para 90%','4',Pi.n90.min()); confere('4.6.2','PCA integrada: maior nº de PCs para 90%','5',Pi.n90.max())
+ver('4.6.2','PCA integrada: K escolhido','2 em todas as misturas',', '.join(f'{r_.mistura} {r_.K}' for r_ in Pi.itertuples()),ok=bool((Pi.K==2).all()))
+confere('4.6.2','PCA integrada: menor silhueta','0,15',Pi.silhueta.min()); confere('4.6.2','PCA integrada: maior silhueta','0,32',Pi.silhueta.max())
+ver('4.6.2','PCA integrada: grupos por semana','B0: 2–8 × 10–12; B50: 2, 3 e 6 × demais','; '.join(f'{r_.mistura}: '+' × '.join(','.join(map(str,g)) for g in r_.grupos) for r_ in Pi.itertuples()))
+confere('4.6.3','PCA dos marcadores: variância do PC1 (%)','45,3',100*PM['ev'][0]); confere('4.6.3','PCA dos marcadores: r(PC1, semana)','0,90',PM['r'])
+confere('4.6.3','PCA dos marcadores: observações','61',PM['n'])
+confere('4.6.3','PCA dos marcadores: menor r(PC1, semana) numa mistura','0,86',min(PM['r_mistura'].values())); confere('4.6.3','idem: maior','0,98',max(PM['r_mistura'].values()))
+pw=PM['pesos']
+confere('4.6.3','PCA dos marcadores: peso da A450 no PC1','−0,51',pw.loc['A450','pc1']); confere('4.6.3','peso da A450/A400 no PC1','−0,58',pw.loc['r450_400','pc1'])
+confere('4.6.3','peso do ombro C=O no PC1','0,47',pw.loc['r1715','pc1']); confere('4.6.3','PCA dos marcadores: variância do PC2 (%)','21,9',100*PM['ev'][1])
+confere('4.6.3','peso da tensão no PC2','−0,56',pw.loc['ts','pc2']); confere('4.6.3','peso da banda =C–H cis no PC2','−0,75',pw.loc['u3008','pc2'])
+confere('4.6.3','r(PC2, semana) ("sem relação com o tempo")','0,0',PM['r_pc2'])
+mx=max(abs(tr(TA,'B100','delta_MDC')),abs(tr(TT,'B100','delta_MDC')),abs(tr(TO,'B100','delta_MDC')),abs(tr(TR,'B100','delta_MDC')))
+ver('4.6.3','"No B100, nenhuma dessas variações passa de cerca de 1 MDC"','≤ cerca de 1 MDC',
+    'B100 em MDC: A450 %.1f; tensão %.1f; ombro %.1f; A450/A400 %.1f'%(tr(TA,'B100','delta_MDC'),tr(TT,'B100','delta_MDC'),tr(TO,'B100','delta_MDC'),tr(TR,'B100','delta_MDC')),
+    'a A450 do B100 varia %.1f MDC (degrau de 04/09)'%mx)
+
+CF=pd.DataFrame(CONF); CF.to_csv(os.path.join(HERE,'conferencia_texto.csv'),index=False)
+print('\n[conferência do texto] %d itens: %s'%(len(CF),CF.estado.value_counts().to_dict()))
+print(CF[CF.estado!='OK'].to_string(index=False))
