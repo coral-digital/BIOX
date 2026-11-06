@@ -1,9 +1,10 @@
 % ----------------
 % Gráficos (pgfplots)
 %
-% As figuras de resultados ficam em img/resultados/*.tex e leem os dados de img/resultados/dados/,
-% gravados por data/analise_dados_brutos/bx_pipeline_dados_brutos.py. Para mudar rótulos, eixos ou
-% cores basta editar os .tex; o pipeline só precisa rodar de novo quando os dados mudam.
+% Cada figura fica em figuras/<nome>.tex (o mesmo nome do \label{fig:<nome>}) e lê os dados de
+% figuras/dados/<nome>_*.csv, gravados por data/analise_dados_brutos/bx_pipeline_dados_brutos.py
+% (seção "fig:<nome>" do script). Para mudar rótulos, eixos ou cores basta editar os .tex; o pipeline
+% só precisa rodar de novo quando os dados ou os cálculos mudam.
 
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
@@ -11,7 +12,7 @@
 \usetikzlibrary{babel, calc}
 
 % Pasta dos dados das figuras e valores calculados pelo pipeline (\bxval{F2/eta/r2} etc.)
-\newcommand{\dadosfig}{img/resultados/dados}
+\newcommand{\dadosfig}{figuras/dados}
 \newcommand{\bxval}[1]{\pgfkeysvalueof{/bx/#1}}
 \input{\dadosfig/valores.tex}
 

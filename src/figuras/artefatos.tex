@@ -1,0 +1,62 @@
+% Erros sistemáticos de medição: (a) intercepto da reta τ × γ̇ do viscosímetro; (b) tensão do B0 e do B100, leituras
+% excluídas e temperatura registrada pelo tensiômetro; (c) A450 relativa às quatro primeiras datas; (d) T50 de todas as corridas.
+% Dados: \dadosfig/artefatos_tau0.csv, artefatos_ts.csv, artefatos_ts_rotulos.csv, artefatos_ts_excluidas.csv,
+% artefatos_ts_temp.csv, artefatos_a450.csv e artefatos_t50.csv; datas dos eventos em \dadosfig/valores.tex.
+% Eixo (b): y de 18 a 29,5 (o pipeline prende na borda de cima, com o valor escrito, as leituras acima de 29,2).
+\begin{tikzpicture}
+    \def\w{5.6cm}\def\h{3.6cm}\def\sx{1.75cm}\def\sy{1.75cm}
+    \pgfplotsset{artefatos/.style={bx, bx datas mensais, width=\w, height=\h, xmin=2026-07-04, xmax=2026-10-27}}
+    % linha tracejada vertical na data do evento #1, da base ao topo do eixo
+    \newcommand{\eventov}[1]{\draw[bx evento] ({axis cs:\bxval{evento/#1},0}|-{rel axis cs:0,0}) -- ({axis cs:\bxval{evento/#1},0}|-{rel axis cs:0,1});}
+    % (a)
+    \begin{axis}[artefatos, title={(a) Viscosímetro: \textit{offset} de torque}, ylabel={Intercepto $\tau_0$ (D\,cm$^{-2}$)},
+        bx zero y, legend columns=2, legend pos=north west, legend style={column sep=4pt}]
+        \eventov{visc}
+        \pgfplotsinvokeforeach{B0,B10,B20,B30,B40,B50,B100}{
+            \addplot[bx linha, color=bx#1, filtro={mistura}{#1}] table[x=data, y=eta_int]{\dadosfig/artefatos_tau0.csv};
+            \addlegendentry{#1}
+        }
+    \end{axis}
+    % (b) tensão; num eixo sobreposto, à direita, a temperatura registrada (média das misturas na data)
+    \begin{axis}[artefatos, at={(\w+\sx,0)}, axis x line=none, axis y line*=right, grid=none,
+        ymin=39.5, ymax=58, ytick={40,42,44}, ylabel={$T$ registrada (\unit{\celsius})}, ylabel style={color=bxcinza}]
+        \addplot[color=bxcinza, line width=0.6pt, dash pattern=on 2pt off 1.5pt] table[x=data, y=T]{\dadosfig/artefatos_ts_temp.csv};
+        \node[bx anotacao, text=bxcinza, anchor=south east] at (rel axis cs:0.99,0.05) {$T$ fixa em \qty{40,00}{\celsius}};
+    \end{axis}
+    \begin{axis}[artefatos, at={(\w+\sx,0)}, title={(b) Tensiômetro: falhas e sensor de $T$}, ylabel={Tensão superficial (\unit{\milli\newton\per\metre})},
+        ymin=18, ymax=29.5, ytick={20,22,...,28}, clip=false]
+        \eventov{ts}
+        \pgfplotsinvokeforeach{B0,B100}{
+            \addplot[bx linha, color=bx#1, filtro={mistura}{#1}] table[x=data, y=ts]{\dadosfig/artefatos_ts.csv};
+        }
+        \addplot[only marks, mark=none, nodes near coords, point meta=explicit symbolic, filtro={mistura}{B0},
+            every node near coord/.style={bx anotacao, text=bxB0, anchor=north, yshift=-1pt}] table[x=data, y=ts, meta=mistura]{\dadosfig/artefatos_ts_rotulos.csv};
+        \addplot[only marks, mark=none, nodes near coords, point meta=explicit symbolic, filtro={mistura}{B100},
+            every node near coord/.style={bx anotacao, text=bxB100, anchor=south east, yshift=1pt}] table[x=data, y=ts, meta=mistura]{\dadosfig/artefatos_ts_rotulos.csv};
+        \addplot[only marks, mark=x, mark size=2.6pt, color=bxcritico, mark options={line width=0.9pt}] table[x=data, y=y]{\dadosfig/artefatos_ts_excluidas.csv};
+        \addplot[only marks, mark=none, nodes near coords, point meta=explicit symbolic,
+            every node near coord/.style={bx anotacao, text=bxcritico, anchor=north east, yshift=-1pt}] table[x=data, y=y, meta=rotulo]{\dadosfig/artefatos_ts_excluidas.csv};
+    \end{axis}
+    % (c)
+    \begin{axis}[artefatos, at={(0,-\h-\sy)}, title={(c) UV-Vis: degrau simultâneo da $A_{450}$},
+        ylabel={$A_{450}$ relativa ao início},
+        yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+        extra y ticks={1}, extra y tick labels={}, extra y tick style={major grid style={bx referencia}, tick style={draw=none}}]
+        \eventov{uv}
+        \pgfplotsinvokeforeach{B10,B20,B30,B40,B50,B100}{
+            \addplot[bx linha, color=bx#1, filtro={mistura}{#1}] table[x=data, y=r]{\dadosfig/artefatos_a450.csv};
+        }
+    \end{axis}
+    % (d)
+    \begin{axis}[artefatos, at={(\w+\sx,-\h-\sy)}, title={(d) TG: corridas deslocadas}, ylabel={$T_{50}$ (\unit{\celsius})},
+        ymin=150, ymax=345, legend columns=2, legend pos=south west, legend style={column sep=6pt}]
+        \eventov{tg}
+        \pgfplotsinvokeforeach{B0,B10,B20,B30,B40,B50,B100}{
+            \addplot[bx pontos, color=bx#1, forget plot, filtro={mistura}{#1}, filtro={classe}{normal}] table[x=data, y=T50]{\dadosfig/artefatos_t50.csv};
+        }
+        \addplot[only marks, mark=o, mark size=1.7pt, color=bxcritico, mark options={line width=0.7pt}, forget plot, filtro={classe}{deslocada}]
+            table[x=data, y=T50]{\dadosfig/artefatos_t50.csv};
+        \addlegendimage{only marks, mark=*, mark size=1.7pt, color=bxazul}\addlegendentry{corrida normal}
+        \addlegendimage{only marks, mark=o, mark size=1.7pt, color=bxcritico, mark options={line width=0.7pt}}\addlegendentry{curva deslocada}
+    \end{axis}
+\end{tikzpicture}

@@ -1,0 +1,32 @@
+% Escores da PCA integrada de B0, B50 e B100, coloridos pela semana; círculos e quadrados são os grupos do K-médias.
+% Dados: \dadosfig/pca-integrada_escores.csv (mistura, semana, pc1, pc2, grupo); variância, K e silhueta em \dadosfig/valores.tex.
+\begin{tikzpicture}
+    \def\w{2.75cm}\def\h{3.2cm}\def\sx{1.12cm}
+    \pgfplotsset{
+        pcai/.style={bx, width=\w, height=\h, bx zero x, bx zero y, title style={align=left},
+            colormap={bxsemanas}{color=(bxB0) color=(bxB100)}, point meta min=0, point meta max=13},
+        pcai pontos/.style={scatter, only marks, scatter src=explicit, mark size=2.0pt,
+            scatter/use mapped color={draw=bxtexto, fill=mapped color}},
+        pcai semanas/.style={only marks, mark=none, nodes near coords, point meta=explicit symbolic,
+            every node near coord/.style={bx anotacao, anchor=south west, xshift=0.5pt, yshift=-1pt}},
+    }
+    % #1 = mistura
+    \newcommand{\painel}[1]{%
+        \addplot[pcai pontos, mark=*, filtro={mistura}{#1}, filtro={grupo}{0}] table[x=pc1, y=pc2, meta=semana]{\dadosfig/pca-integrada_escores.csv};
+        \addplot[pcai pontos, mark=square*, filtro={mistura}{#1}, filtro={grupo}{1}] table[x=pc1, y=pc2, meta=semana]{\dadosfig/pca-integrada_escores.csv};
+        \addplot[pcai semanas, filtro={mistura}{#1}] table[x=pc1, y=pc2, meta=semana]{\dadosfig/pca-integrada_escores.csv};
+    }
+    \begin{axis}[pcai, title={B0\\[-1pt]{\normalfont $K = \bxval{pca-integrada/B0/K}$; silhueta \bxval{pca-integrada/B0/sil}}},
+        xlabel={PC1 (\bxval{pca-integrada/B0/pc1}\%)}, ylabel={PC2 (\bxval{pca-integrada/B0/pc2}\%)}]
+        \painel{B0}
+    \end{axis}
+    \begin{axis}[pcai, at={(\w+\sx,0)}, title={B50\\[-1pt]{\normalfont $K = \bxval{pca-integrada/B50/K}$; silhueta \bxval{pca-integrada/B50/sil}}},
+        xlabel={PC1 (\bxval{pca-integrada/B50/pc1}\%)}, ylabel={PC2 (\bxval{pca-integrada/B50/pc2}\%)}]
+        \painel{B50}
+    \end{axis}
+    \begin{axis}[pcai, at={(2*\w+2*\sx,0)}, title={B100\\[-1pt]{\normalfont $K = \bxval{pca-integrada/B100/K}$; silhueta \bxval{pca-integrada/B100/sil}}},
+        xlabel={PC1 (\bxval{pca-integrada/B100/pc1}\%)}, ylabel={PC2 (\bxval{pca-integrada/B100/pc2}\%)},
+        colorbar, colorbar style={width=0.22cm, ylabel={Semana}, ylabel style={font=\footnotesize}, ytick={0,2,...,12}, tick label style={font=\scriptsize}}]
+        \painel{B100}
+    \end{axis}
+\end{tikzpicture}

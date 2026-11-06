@@ -1,0 +1,22 @@
+% Gerado por data/analise_dados_brutos/bx_pipeline_dados_brutos.py; não editar à mão.
+\begin{table}[htbp]
+\centering
+\caption{PCA integrada por mistura, na abordagem original do projeto: variância explicada, número de componentes para 90\%, agrupamento por $K$-médias e correlação do PC1 com a semana}
+\label{tab:pca-integrada}
+\small
+\begin{tabular}{lccccccc}
+\toprule
+Mistura & Semanas & PC1 (\%) & PC2 (\%) & \makecell{PCs para\\90\%} & $K$ & Silhueta & \makecell{$r$(PC1,\\semana)} \\
+\midrule
+B0 & 8 & 37,3 & 31,1 & 4 & 2 & 0,34 & 0,57 \\
+B10 & 9 & 28,5 & 23,8 & 5 & 2 & 0,27 & $-$0,32 \\
+B20 & 6 & 39,8 & 29,3 & 4 & 2 & 0,24 & $-$0,72 \\
+B30 & 8 & 37,2 & 23,7 & 5 & 2 & 0,23 & $-$0,82 \\
+B40 & 6 & 36,3 & 29,7 & 4 & 2 & 0,16 & $-$0,73 \\
+B50 & 8 & 38,7 & 26,6 & 5 & 2 & 0,22 & $-$0,94 \\
+B100 & 8 & 34,5 & 24,4 & 4 & 2 & 0,30 & $-$0,62 \\
+\bottomrule
+\end{tabular}
+\legend{Variáveis de entrada: PC1 e PC2 das PCAs feitas por mistura com os espectros de ATR e de HATR (700 a 1800 e 2800 a 3050~cm$^{-1}$), as curvas de TG de todas as corridas (40 a 400~\textdegree C) e os espectros de UV-Vis (360 a 600~nm, descontado o branco), mais a viscosidade (ponto a 330~s$^{-1}$) e a tensão superficial, padronizadas dentro de cada mistura. Usadas só as semanas com as seis técnicas. $K$-médias sobre os componentes que somam 90\% da variância, com $K$ escolhido pela silhueta média, preferindo o menor $K$ a menos de 0,10 da melhor silhueta. O sinal do PC1 é arbitrário em cada mistura.}
+\fonte{Elaboração própria.}
+\end{table}

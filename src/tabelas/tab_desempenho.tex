@@ -1,0 +1,22 @@
+% Gerado por data/analise_dados_brutos/bx_pipeline_dados_brutos.py; não editar à mão.
+\begin{table}[htbp]
+\centering
+\caption{Desempenho de cada técnica: desvio-padrão residual entre semanas ($s$), mudança mínima detectável (MDC), sensibilidade ao teor ($b$) e menor diferença de teor distinguível}
+\label{tab:desempenho}
+\small
+\begin{tabular}{p{4.4cm}ccccc}
+\toprule
+Técnica e variável & $s$ & MDC & $b$ (por p.p.) & \makecell{Menor diferença\\de teor (p.p.)} & \makecell{Amplitude\\em MDC} \\
+\midrule
+Viscosidade newtoniana, até 17/09 (cP) & 0,047 & 0,132 & 0,0103 & 13 & 8,1 \\
+Tensão superficial (mN/m) & 0,94 & 2,60 & 0,019 & $>$100 & 0,8 \\
+FTIR, área C=O (ATR) & 0,084 & 0,232 & 0,064 & 3,6 & 28,2 \\
+FTIR, ombro C=O ($A_{1715}/A_{1742}$) & 0,0025 & 0,0070 & --- & --- & 6,1 \\
+UV-Vis, $A_{450}$ & 0,029 & 0,082 & 0,015 & 5,5 & 18,2 \\
+UV-Vis, $A_{450}/A_{400}$ & 0,0084 & 0,0233 & --- & --- & 35,1 \\
+TG, $T_{50}$ sem corridas deslocadas (\textdegree C) & 7,5 & 20,8 & 0,71 & 29 & 3,5 \\
+\bottomrule
+\end{tabular}
+\legend{As razões $A_{1715}/A_{1742}$ e $A_{450}/A_{400}$ medem a forma das bandas e não são usadas para quantificar o teor. Amplitude: diferença entre as médias de B0 e B100 dividida pela MDC.}
+\fonte{Elaboração própria.}
+\end{table}

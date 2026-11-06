@@ -1,19 +1,21 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["numpy>=2", "pandas", "scipy", "statsmodels", "xlrd", "openpyxl"]
+# dependencies = ["numpy>=2", "pandas", "scipy", "statsmodels", "scikit-learn", "xlrd", "openpyxl"]
 # ///
-# Pipeline dos dados brutos BX: parsers → estatística → dados das figuras do TCC.
+# Pipeline dos dados brutos BX: parsers → estatística → dados das figuras e tabelas do TCC → conferência dos números do texto.
 # Rodar da raiz do repositório:  uv run data/analise_dados_brutos/bx_pipeline_dados_brutos.py
 # Requer pdftotext (poppler-utils) para os PDFs do viscosímetro e do tensiômetro.
-# Intermediários em data/analise_dados_brutos/cache/; dados das figuras em src/img/resultados/dados/
-# (as figuras em si são os .tex de src/img/resultados/, desenhados pelo pgfplots na compilação).
+# Intermediários em data/analise_dados_brutos/cache/ (não versionados). Saídas versionadas, lidas pelo LaTeX:
+#   src/figuras/dados/*.csv e valores.tex  →  desenhados pelos src/figuras/<nome>.tex (pgfplots), um por \label{fig:<nome>}
+#   src/tabelas/tab_*.tex                  →  tabelas geradas (as demais tabelas do texto são escritas à mão)
 
 import os
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
 RAW=os.path.join(ROOT,'data')
 HERE=os.path.join(RAW,'analise_dados_brutos')
 CACHE=os.path.join(HERE,'cache'); os.makedirs(CACHE,exist_ok=True)
-OUT=os.path.join(ROOT,'src','img','resultados'); os.makedirs(OUT,exist_ok=True)
+OUT=os.path.join(ROOT,'src','figuras'); os.makedirs(OUT,exist_ok=True)
+TAB=os.path.join(ROOT,'src','tabelas'); os.makedirs(TAB,exist_ok=True)
 XLSX=os.path.join(HERE,'BX_dados_brutos_extraidos.xlsx')
 def cpath(name): return os.path.join(CACHE,name)
 def opath(name): return os.path.join(OUT,name)
@@ -302,12 +304,21 @@ for j in range(3):
 # ==================== integrate (tabela semanal, decomposição, correlações) ====================
 
 order=['B0','B10','B20','B30','B40','B50','B100']
+# Regras de validade usadas em todo o pipeline:
+# - viscosidade: só as corridas até 17/09; a partir de 25/09 há offset de torque em todas as misturas (fig:artefatos a)
+VISC_VALIDA_ATE='2026-09-20'
+# - tensão superficial: fora de 20–32 mN/m é falha grosseira (103–106 mN/m; 15,0 e 15,9 mN/m). TS_EXCLUIDAS lista leituras
+#   dentro da faixa excluídas por decisão explícita, como (mistura, 'AAAA-MM-DD'); ex.: ('B100','2026-10-05') para os 21,68 mN/m
+TS_FAIXA=(20,32); TS_EXCLUIDAS=[]
+def ts_ok(T):
+    exc=pd.Series([(b,str(pd.Timestamp(d).date())) in set(TS_EXCLUIDAS) for b,d in zip(T.blend,T.date)],index=T.index)
+    return T['mean'].between(*TS_FAIXA)&~exc
 wk=lambda d: (pd.to_datetime(d)-pd.Timestamp('2026-07-20')).dt.days//7   # week index (Mon 20/07 = 0)
 V=pd.read_csv(cpath('visc_runs.csv'),parse_dates=['date']); V=V[V.blend.isin(order)&(V.date>='2026-07-20')].copy()
-V['valid']=V.date<='2026-09-20'; V['w']=wk(V.date)
+V['valid']=V.date<=VISC_VALIDA_ATE; V['w']=wk(V.date)
 v=V[['blend','w','date','visc_last','eta_slope','eta_int','valid']].rename(columns={'date':'d_visc'})
 T=pd.read_csv(cpath('ts_runs.csv'),parse_dates=['date']); T=T[T.blend.isin(order)&(T.date>='2026-07-20')].copy()
-T['ok']=T['mean'].between(20,32)
+T['ok']=ts_ok(T)
 T=T.sort_values(['blend','date','ok','rep']).groupby(['blend','date'],as_index=False).last()
 T['w']=wk(T.date); t=T[['blend','w','date','mean','ok','slope_push']].rename(columns={'date':'d_ts','mean':'ts','slope_push':'ts_decay'})
 F=pd.read_pickle(cpath('ir_feat.pkl')); F=F[(F.cell=='ATR')&F.blend.isin(order)].sort_values('time').groupby(['blend','date']).last().reset_index()
@@ -332,14 +343,6 @@ rows=[decomp(W,'visc_last','Viscosidade (planilha: ponto 330 s-1), todas as data
       decomp(W,'A450','UV-Vis A450 (carotenoides)'),
       decomp(W[W.pct>0],'r450_400','UV-Vis razão A450/A400')]
 D=pd.DataFrame(rows); D.to_csv(cpath('variance_decomp.csv'),index=False)
-cols=['eta_slope','ts','A_CO','r1715','A450']
-d=W[(W.valid==True)&(W.ok==True)].dropna(subset=cols)
-print('\nN pooled =',len(d))
-print('Pooled Pearson:\n',d[cols].corr().round(2))
-Rr=d.copy()
-for c in cols: Rr[c]=smf.ols(f'{c} ~ C(blend)+C(w)',d).fit().resid
-print('Residual (blend+week removed) Pearson:\n',Rr[cols].corr().round(2))
-n=len(d); print('|r| crit (p<.05) for residual ~',round(1.96/np.sqrt(n-7-d.w.nunique()),2))
 
 
 # ==================== performance (MDC, sensibilidade, tendências) ====================
@@ -405,6 +408,30 @@ D=pd.concat([D,pd.DataFrame([
 D.to_csv(cpath('variance_decomp.csv'),index=False)
 
 
+# ==================== correlações (todas as medidas juntas × resíduos do modelo mistura + semana) ====================
+# Cada variável tem o resíduo do SEU modelo aditivo (ajustado a todas as semanas válidas dela); depois se correlacionam os
+# pares nas semanas em que as duas existem. O T50 (corridas normais) entra pela semana da corrida (média se houver duas).
+
+W=pd.read_csv(cpath('weekly_merged.csv'))
+tgw=pd.read_csv(cpath('tg_main.csv'),parse_dates=['date']); tgw=tgw[~tgw['shift']].assign(w=lambda d: wk(d.date))
+W=W.merge(tgw.groupby(['blend','w'],as_index=False).T50.mean(),on=['blend','w'],how='left')
+CORR_VARS={'eta':('Viscosidade','eta_slope',W.valid==True),'ts':('Tensão','ts',W.ok==True),'co':('C=O','A_CO',W.pct>=0),
+           'a450':('$A_{450}$','A450',W.pct>=0),'t50':('$T_{50}$','T50',W.pct>=0)}
+Wc=W[['blend','w']].copy()
+for k,(_,v,cond) in CORR_VARS.items(): Wc[k]=W[v].where(cond)
+Rc=pd.DataFrame({k:smf.ols(f'{k} ~ C(blend)+C(w)',Wc.dropna(subset=[k])).fit().resid for k in CORR_VARS}).reindex(Wc.index)
+pares=[]; ks=list(CORR_VARS)
+for i,a in enumerate(ks):
+    for b in ks[i+1:]:
+        d=Wc.dropna(subset=[a,b]); r=stats.pearsonr(d[a],d[b]); rr=stats.pearsonr(Rc.loc[d.index,a],Rc.loc[d.index,b])
+        pares.append(dict(a=a,b=b,n=len(d),r=r[0],p=r[1],r_res=rr[0],p_res=rr[1]))
+CORR=pd.DataFrame(pares); CORR.to_csv(cpath('correlacoes.csv'),index=False)
+pd.concat([Wc,Rc.add_suffix('_res')],axis=1).to_csv(cpath('correlacoes_residuos.csv'),index=False)
+n_tip=int(CORR.n.median()); tcrit=stats.t.ppf(0.975,n_tip-2); CORR_RCRIT=tcrit/np.sqrt(n_tip-2+tcrit**2)
+print('\nCorrelações (bruta × residual):'); print(CORR.round(3).to_string())
+print('|r| crítico (p = 0,05) para n = %d: %.3f'%(n_tip,CORR_RCRIT))
+
+
 # ==================== conferência com a planilha extraída ====================
 
 def check(new,sheet,keys,cols,rtol=0.01,atol=1e-3):
@@ -425,16 +452,17 @@ check(pd.read_csv(cpath('trends_mdc.csv')),'tendencias_MDC',['tecnica','blend'],
 
 
 # ==================== dados das figuras ====================
-# As figuras são desenhadas pelo pgfplots em src/img/resultados/*.tex. Aqui só se gravam os dados que elas leem, em
-# src/img/resultados/dados/ (CSV; datas AAAA-MM-DD; uma linha "nan" separa curvas), e os números escritos dentro
-# delas em dados/valores.tex. Tamanhos de eixo (cm) e limites de y citados abaixo devem bater com os dos .tex:
-# servem para reduzir o número de pontos das curvas e para afastar os rótulos de fim de série.
+# Cada figura do texto é src/figuras/<nome>.tex (o mesmo nome do \label{fig:<nome>}), desenhada pelo pgfplots a partir dos
+# CSVs src/figuras/dados/<nome>_*.csv gravados aqui (datas AAAA-MM-DD; uma linha "nan" separa curvas). Os números escritos
+# dentro das figuras vão para src/figuras/dados/valores.tex (\bxval{<nome>/...}). Tamanhos de eixo (cm) citados abaixo devem
+# bater com os dos .tex: servem para reduzir o número de pontos das curvas sem mudar o desenho.
 
 DADOS=os.path.join(OUT,'dados'); os.makedirs(DADOS,exist_ok=True)
-VAL={}
+for f in glob.glob(os.path.join(DADOS,'*.csv')): os.remove(f)   # não sobra CSV de figura removida
+VAL={}; RES={}   # VAL → valores.tex; RES → resultados usados na conferência do texto (fim do script)
 def grava(df,name):
     df.to_csv(os.path.join(DADOS,name),index=False,float_format='%.5g',na_rep='nan',date_format='%Y-%m-%d'); print('dados',name,len(df))
-def val(k,v,nd): VAL[k]=f'{v:.{nd}f}'.replace('.','{,}')
+def val(k,v,nd): VAL[k]=f'{v:.{nd}f}'.replace('.','{,}').replace('-','\\ensuremath{-}')
 def reduz(x,ys,cx,cy,tol=0.004):
     # Ramer–Douglas–Peucker em cm de figura (cx, cy: cm por unidade de x e de y; tol em cm); com várias curvas no
     # mesmo x, mantém os pontos de que qualquer uma delas precisa
@@ -452,32 +480,41 @@ def curvas(blocos):
     out=[]
     for b in blocos: out+=[b,b.iloc[:1].assign(**{c:np.nan for c in b.select_dtypes('number').columns})]
     return pd.concat(out[:-1],ignore_index=True)
-def rotulos(nome,itens,ylim,alt_cm,dx=4,sep_cm=0.3):
-    # rótulos de fim de série (data, y, texto): afasta na vertical os que ficariam a menos de sep_cm um do outro, alinha
-    # todos dx dias depois do último fim de série e grava <nome>_rotulos.csv e <nome>_guias.csv (traço do fim da série ao rótulo)
-    g=sep_cm*(ylim[1]-ylim[0])/alt_cm; it=sorted(itens,key=lambda t:t[1]); ys=[t[1] for t in it]
-    for _ in range(200):
-        moved=False
-        for i in range(1,len(ys)):
-            if ys[i]-ys[i-1]<g: dd=(g-(ys[i]-ys[i-1]))/2; ys[i]+=dd; ys[i-1]-=dd; moved=True
-        if not moved: break
-    xl=max(t[0] for t in it)+pd.Timedelta(days=dx)
-    grava(pd.DataFrame([dict(data=xl,y=yy,rotulo=t) for (_,_,t),yy in zip(it,ys)]),nome+'_rotulos.csv')
-    grava(curvas([pd.DataFrame(dict(data=[x,xl],y=[y0,yy])) for (x,y0,_),yy in zip(it,ys)]),nome+'_guias.csv')
-srt=lambda df: df.assign(_o=df.mistura.map({b:i for i,b in enumerate(order)})).sort_values(['_o']+[c for c in ('data',) if c in df],kind='stable').drop(columns='_o')
+srt=lambda df: df.assign(_o=df.mistura.map({b:i for i,b in enumerate(order)})).sort_values(['_o']+[c for c in ('data','semana') if c in df],kind='stable').drop(columns='_o')
 W=pd.read_csv(cpath('weekly_merged.csv'),parse_dates=['d_visc','d_ts','d_ir','d_uv'])
 TGm=pd.read_csv(cpath('tg_main.csv'),parse_dates=['date'])
 TGn=TGm[~TGm['shift']].rename(columns={'T50':'T50_tg'})
+Vr=pd.read_csv(cpath('visc_runs.csv'),parse_dates=['date']); Vr=Vr[Vr.blend.isin(order)].copy()
+Tr=pd.read_csv(cpath('ts_runs.csv'),parse_dates=['date']); Tr=Tr[Tr.blend.isin(order)].copy(); Tr['ok']=ts_ok(Tr)
+Fi=pd.read_pickle(cpath('ir_feat.pkl')); Fi=Fi[Fi.blend.isin(order)]
+Ue=pd.read_csv(cpath('uv_feat.csv'),parse_dates=['date'])
 
-# ---------- F1 linha do tempo (Parte experimental): linha 0 = UV-Vis, 1 = FTIR, 2 = tensão, 3 = viscosidade, 4 = TG
-tgd=TGm.groupby(TGm.date.dt.to_period('W'))['date'].min().values
-grava(pd.concat([pd.DataFrame(dict(linha=i,data=np.sort(W[c].dropna().unique()))) for i,c in enumerate(['d_uv','d_ir','d_ts','d_visc'])]
-                +[pd.DataFrame(dict(linha=4,data=tgd))]),'F1_datas.csv')
+# ---------- eventos: data em que começou cada mudança no funcionamento dos instrumentos (fig:linha-tempo e fig:artefatos)
+a=Ue[Ue.blend!='B0'].pivot(index='date',columns='blend',values='A450')
+fixo=Tr.assign(f=(Tr.T_min==40)&(Tr.T_max==40)).groupby('date').f.all()
+fixo_ate_o_fim=fixo.astype(int)[::-1].cummin()[::-1].astype(bool)
+EV={'tg':TGm[TGm['shift']].date.min(),                 # 1: primeira curva de TG deslocada
+    'uv':(a/a.shift()).median(axis=1).idxmin(),        # 2: maior queda simultânea da A450 (mediana de B10–B100) entre datas seguidas
+    'ftir':Fi[Fi.res==4].date.min(),                   # 3: primeira data com resolução de 4 cm-1
+    'visc':Vr[Vr.date>VISC_VALIDA_ATE].date.min(),     # 4: primeira corrida com offset de torque
+    'ts':fixo_ate_o_fim[fixo_ate_o_fim].index.min()}   # 5: daí em diante, toda leitura de T do tensiômetro é 40,00 °C
+for k,d in EV.items(): VAL[f'evento/{k}']=pd.Timestamp(d).strftime('%Y-%m-%d')
+print('\neventos:',{k:pd.Timestamp(d).strftime('%d/%m') for k,d in EV.items()}); RES['eventos']=EV
 
-# ---------- F2 efeito da composição: média e desvio-padrão entre semanas por mistura, e o ajuste de cada painel
+# ---------- fig:linha-tempo (Parte experimental): linha 0 = TG, 1 = UV-Vis, 2 = FTIR, 3 = tensão, 4 = viscosidade
+# estado de cada data: todas as corridas válidas, parte delas com falha ou todas com falha
+estado=lambda ok: 'valida' if ok.all() else ('falha' if not ok.any() else 'parcial')
+L=[dict(linha=0,data=d,estado=estado(~g['shift'])) for d,g in TGm.groupby('date')]
+L+=[dict(linha=1,data=d,estado='valida') for d in sorted(Ue.date.unique())]
+L+=[dict(linha=2,data=d,estado='valida') for d in sorted(Fi.date.unique())]
+L+=[dict(linha=3,data=d,estado=estado(g.ok)) for d,g in Tr.groupby('date')]
+L+=[dict(linha=4,data=d,estado=estado(g.date<=VISC_VALIDA_ATE)) for d,g in Vr.groupby('date')]
+grava(pd.DataFrame(L),'linha-tempo_datas.csv')
+
+# ---------- fig:composicao: média e desvio-padrão entre semanas por mistura, e o ajuste de cada painel
 sp=[('a','eta_slope',W.valid==True,'log'),('b','ts',W.ok==True,'lin'),('c','A_CO',W.pct>=0,'quad'),('d','A450',W.pct>=0,'lin'),('e','T50_tg',None,'lin')]
-med=[]; aj=[]; x=np.linspace(0,100,51)
-print('\nF2 (média por mistura):')
+med=[]; aj=[]; x=np.linspace(0,100,51); RES['composicao']={}
+print('\nfig:composicao (média por mistura):')
 for p,v,cond,model in sp:
     d=(TGn if cond is None else W[cond]).dropna(subset=[v]); g=d.groupby('pct')[v].agg(['mean','std'])
     print('  ',v,g['mean'].round(3).to_dict())
@@ -488,26 +525,29 @@ for p,v,cond,model in sp:
         c=np.polyfit(d.pct,d[v],2); y=np.polyval(c,x); r2=1-np.sum((np.polyval(c,d.pct)-d[v])**2)/np.sum((d[v]-d[v].mean())**2)
     else:
         l=stats.linregress(d.pct,d[v]); y=l.intercept+l.slope*x; r2=l.rvalue**2
-    print('      %s R² = %.3f'%(model,r2)); aj.append(pd.DataFrame(dict(painel=p,x=x,y=y))); val(f'F2/{p}/r2',r2,3)
-grava(pd.concat(med),'F2_medias.csv'); grava(pd.concat(aj),'F2_ajustes.csv')
+    print('      %s R² = %.3f'%(model,r2)); aj.append(pd.DataFrame(dict(painel=p,x=x,y=y))); val(f'composicao/{p}/r2',r2,3)
+    RES['composicao'][v]=dict(medias=g['mean'],dp=g['std'],r2=r2,n=d.groupby('pct').size())
+grava(pd.concat(med),'composicao_medias.csv'); grava(pd.concat(aj),'composicao_ajustes.csv')
 
-# ---------- F3 espectros FTIR + PCA ((a) 14,0 × 3,9 cm; (c) 6,1 × 3,4 cm)
+# ---------- fig:ftir-pca: espectros médios e PCA dos 98 espectros de ATR ((a) 14,0 × 3,9 cm; (c) 6,1 × 3,4 cm)
 F=pd.read_pickle(cpath('ir_feat.pkl')); X=np.load(cpath('ir_X.npy')); grid=np.load(cpath('ir_grid.npy')); F['idx']=range(len(F))
 A=F[F.atr_ok&F.blend.isin(order)]
 m=(grid>=650)&(grid<=3100); Ym=np.array([X[A[A.blend==b].idx].mean(0)[m] for b in order]); k=reduz(grid[m],Ym,14.0/2450,3.9/0.335)
-grava(pd.DataFrame({'nu':grid[m][k],**{b:Ym[j][k] for j,b in enumerate(order)}}),'F3a_espectros.csv')
-m=((grid>=700)&(grid<=1800))|((grid>=2800)&(grid<=3050))
-off=np.array([X[i][(grid>=1850)&(grid<=1950)].mean() for i in A.idx]); Y=X[A.idx][:,m]-off[:,None]; Yc=Y-Y.mean(0)
+grava(pd.DataFrame({'nu':grid[m][k],**{b:Ym[j][k] for j,b in enumerate(order)}}),'ftir-pca_espectros.csv')
+MIR=((grid>=700)&(grid<=1800))|((grid>=2800)&(grid<=3050)); MOFF=(grid>=1850)&(grid<=1950)   # regiões da PCA; linha de base
+Y=X[A.idx][:,MIR]-X[A.idx][:,MOFF].mean(1)[:,None]; Yc=Y-Y.mean(0)
 U_,s_,Vt=np.linalg.svd(Yc,full_matrices=False); ev=s_**2/np.sum(s_**2); Tsc=U_*s_
 if np.corrcoef(Tsc[:,0],A.pct)[0,1]<0: Tsc[:,0]*=-1; Vt[0]*=-1
-grava(pd.DataFrame(dict(mistura=A.blend.values,pc1=Tsc[:,0],pc2=Tsc[:,1])),'F3b_escores.csv')
-gg=grid[m]; br=np.where(np.diff(gg)>1)[0][0]+1; cur=[]
-for seg in [slice(0,br),slice(br,None)]:
+grava(pd.DataFrame(dict(mistura=A.blend.values,pc1=Tsc[:,0],pc2=Tsc[:,1])),'ftir-pca_escores.csv')
+gg=grid[MIR]; br_=np.where(np.diff(gg)>1)[0][0]+1; cur=[]
+for seg in [slice(0,br_),slice(br_,None)]:
     k=reduz(gg[seg],Vt[:2,seg],6.1/2350,3.4/0.21); cur.append(pd.DataFrame(dict(nu=gg[seg][k],pc1=Vt[0][seg][k],pc2=Vt[1][seg][k])))
-grava(curvas(cur),'F3c_pesos.csv'); val('F3/pc1',ev[0]*100,1); val('F3/pc2',ev[1]*100,1)
-print('F3: %d espectros; PC1 r com %%B: %.3f; EV'%(len(A),np.corrcoef(Tsc[:,0],A.pct)[0,1]),(ev[:3]*100).round(2))
+grava(curvas(cur),'ftir-pca_pesos.csv'); val('ftir-pca/pc1',ev[0]*100,1); val('ftir-pca/pc2',ev[1]*100,1)
+wA=(A.date-pd.Timestamp('2026-07-22')).dt.days/7
+RES['ftir-pca']=dict(n=len(A),ev=ev,r_pct=[np.corrcoef(Tsc[:,j],A.pct)[0,1] for j in range(2)],r_sem=[np.corrcoef(Tsc[:,j],wA)[0,1] for j in range(2)])
+print('fig:ftir-pca: %d espectros; PC1 r com %%B: %.3f; EV'%(len(A),RES['ftir-pca']['r_pct'][0]),(ev[:3]*100).round(2))
 
-# ---------- F6 envelhecimento em unidades de MDC: desvio da média das três primeiras datas
+# ---------- fig:mdc: desvio de cada medida em relação à média das três primeiras datas, em unidades de MDC
 P=pd.read_csv(cpath('performance.csv')).set_index('var')
 sp=[('a','eta_slope',W.valid==True,'d_visc'),('b','ts',W.ok==True,'d_ts'),('c','A_CO',W.pct>=0,'d_ir'),
     ('d','r1715',W.pct>0,'d_ir'),('e','r450_400',W.pct>0,'d_uv'),('f','T50_tg',None,'date')]
@@ -518,96 +558,174 @@ for p,v,cond,dc in sp:
         s=d[d.blend==b].sort_values(dc)
         if len(s)==0 or (v in ('r1715','r450_400') and b=='B0'): continue
         L.append(pd.DataFrame(dict(painel=p,mistura=b,data=s[dc].values,z=((s[v]-s[v].iloc[:3].mean())/Mv).values)))
-grava(pd.concat(L),'F6_series.csv')
+grava(pd.concat(L),'mdc_series.csv')
 
-# ---------- F7 partição da variância (as chaves são as coordenadas y do .tex)
+# ---------- fig:variancia (as chaves são as coordenadas y do .tex)
 D=pd.read_csv(cpath('variance_decomp.csv'))
 chaves={'Viscosidade (planilha: ponto 330 s-1), todas as datas':'visc-planilha','Viscosidade ponto 330 s-1, até 17/09':'visc-ponto',
- 'Viscosidade newtoniana (inclinação), até 17/09':'visc-newt','TG T50, todas as corridas':'tg-todas','TG T50, corridas normais':'tg-normais',
- 'Tensão superficial (sem falhas grosseiras)':'ts','FTIR área C=O (ATR)':'ftir-co','FTIR ombro C=O A1715/A1742':'ftir-ombro',
- 'UV-Vis A450 (carotenoides)':'uv-a450','UV-Vis razão A450/A400':'uv-razao'}
+ 'Viscosidade newtoniana (inclinação), até 17/09':'visc-newt','Tensão superficial (sem falhas grosseiras)':'ts','FTIR área C=O (ATR)':'ftir-co',
+ 'FTIR ombro C=O A1715/A1742':'ftir-ombro','UV-Vis A450 (carotenoides)':'uv-a450','UV-Vis razão A450/A400':'uv-razao',
+ 'TG T50, corridas normais':'tg-normais','TG T50, todas as corridas':'tg-todas'}
 D=D.set_index('var').loc[list(chaves)].reset_index()
-grava(pd.DataFrame(dict(chave=D['var'].map(chaves),comp=D.comp,dia=D.date,residuo=D.resid,amplitude=D.span_over_MDC)),'F7_variancia.csv')
+grava(pd.DataFrame(dict(chave=D['var'].map(chaves),comp=D.comp,dia=D.date,residuo=D.resid,amplitude=D.span_over_MDC)),'variancia.csv')
 
-# ---------- F4 artefato do viscosímetro ((b) 6,08 × 4,0 cm, y de 2,25 a 4,15)
-PT=pd.read_csv(cpath('visc_points.csv'),parse_dates=['date']); V=pd.read_csv(cpath('visc_runs.csv'),parse_dates=['date'])
-V=V[V.blend.isin(order)&(V.date>='2026-07-20')]
-b0=PT[(PT.blend=='B0')&(PT.date>='2026-07-20')]
-grava(curvas([pd.DataFrame(dict(classe='artefato' if dte>=pd.Timestamp('2026-09-20') else 'normal',taxa=g.rate.values,visc=g.visc.values))
-              for dte,g in b0.groupby('date')]),'F4a_curvas.csv')
-s=srt(V.rename(columns={'blend':'mistura','date':'data'}))[['mistura','data','visc_last']]; grava(s,'F4b_series.csv')
-rotulos('F4b',[(q.data.iloc[-1],q.visc_last.iloc[-1],b) for b,q in s.groupby('mistura')],(2.25,4.15),4.0)
+# ---------- fig:artefatos ((b): eixo de 21 a 29,5 mN/m; leituras acima do topo ficam presas na borda, com o valor escrito)
+grava(srt(Vr.rename(columns={'blend':'mistura','date':'data'}))[['mistura','data','eta_int']],'artefatos_tau0.csv')       # (a)
+t=Tr[Tr.blend.isin(['B0','B100'])].sort_values(['date','time'])
+grava(srt(t[t.ok].rename(columns={'blend':'mistura','date':'data','mean':'ts'}))[['mistura','data','ts']],'artefatos_ts.csv')  # (b)
+grava(srt(t[t.ok].groupby('blend',as_index=False).last().rename(columns={'blend':'mistura','date':'data','mean':'ts'}))[['mistura','data','ts']],
+      'artefatos_ts_rotulos.csv')   # último ponto válido de cada série, onde vai o nome da mistura
+x=t[~t.ok]; TS_TOPO=29.2
+grava(pd.DataFrame(dict(mistura=x.blend,data=x.date,y=x['mean'].clip(upper=TS_TOPO),
+                        rotulo=[f'{v:.0f}' if v>TS_TOPO else '' for v in x['mean']])),'artefatos_ts_excluidas.csv')
+grava(Tr.groupby('date',as_index=False)['T'].mean().rename(columns={'date':'data'}),'artefatos_ts_temp.csv')
+L=[]
+for b in order[1:]:                                                                                                         # (c)
+    s=Ue[Ue.blend==b].sort_values('date'); L.append(pd.DataFrame(dict(mistura=b,data=s.date,r=s.A450/s.A450.iloc[:4].mean())))
+A450r=pd.concat(L); grava(A450r,'artefatos_a450.csv'); RES['a450_rel']=A450r
+grava(srt(TGm.rename(columns={'blend':'mistura','date':'data'}).assign(classe=lambda d: np.where(d['shift'],'deslocada','normal')))
+      [['mistura','data','T50','classe']],'artefatos_t50.csv')                                                            # (d)
 
-# ---------- F5 tensão superficial ((a) 8,0 × 4,2 cm, y de 14 a 30; falhas grosseiras presas às bordas do eixo)
-T=pd.read_csv(cpath('ts_runs.csv'),parse_dates=['date'])
-Mt=T[T.blend.isin(order)&(T.date>='2026-07-20')]; L=[]; R=[]; Xf=[]
+# ---------- fig:correlacao: (a) e (b) viscosidade × tensão, brutas e resíduos; (c) todos os pares (seção "correlações")
+Cr=pd.read_csv(cpath('correlacoes_residuos.csv')).rename(columns={'blend':'mistura'}).dropna(subset=['eta','ts'])
+grava(srt(Cr[['mistura','eta','ts','eta_res','ts_res']]),'correlacao_pontos.csv')
+l=stats.linregress(Cr.eta,Cr.ts); xr=np.array([Cr.eta.min(),Cr.eta.max()])
+grava(pd.DataFrame(dict(eta=xr,ts=l.intercept+l.slope*xr)),'correlacao_reta.csv')   # (a): reta de regressão do conjunto
+grava(CORR.assign(par=CORR.a+'-'+CORR.b)[['par','r','r_res']],'correlacao_pares.csv')
+p0=CORR[(CORR.a=='eta')&(CORR.b=='ts')].iloc[0]
+val('correlacao/r',p0.r,2); VAL['correlacao/n']=str(int(p0.n)); val('correlacao/rres',p0.r_res,2); val('correlacao/pres',p0.p_res,2)
+val('correlacao/rcrit',CORR_RCRIT,2); VAL['correlacao/rcrit-num']=f'{CORR_RCRIT:.4f}'   # o -num vai em coordenadas
+
+# ---------- fig:pca-marcadores: PCA dos marcadores escalares de B10–B100, cada um padronizado dentro da sua mistura
+# (só as semanas com os cinco marcadores; o B0 não tem os marcadores de éster e de carotenoides)
+cols=['ts','r1715','u3008','A450','r450_400']
+d=W[W.pct>0].copy(); d['ts']=d.ts.where(d.ok==True); d=d.dropna(subset=cols)
+Z=d.groupby('blend')[cols].transform(lambda x:(x-x.mean())/x.std())
+U_,s_,Vt=np.linalg.svd(Z.values-Z.values.mean(0),full_matrices=False); ev=s_**2/np.sum(s_**2); Tsc=U_*s_
+if np.corrcoef(Tsc[:,0],d.w)[0,1]<0: Tsc[:,0]*=-1; Vt[0]*=-1          # sinal do PC1: cresce com o tempo
+if Vt[1][np.argmax(np.abs(Vt[1]))]>0: Tsc[:,1]*=-1; Vt[1]*=-1         # sinal do PC2 (arbitrário): maior peso em módulo negativo
+grava(srt(pd.DataFrame(dict(mistura=d.blend.values,semana=d.w.values,pc1=Tsc[:,0]))),'pca-marcadores_escores.csv')
+rot={'ts':'Tensão','r1715':'$A_{1715}/A_{1742}$','u3008':'=C--H 3008','A450':'$A_{450}$','r450_400':'$A_{450}/A_{400}$'}
+anc=['north' if abs(b_)>abs(a_) and b_<0 else 'south' if abs(b_)>abs(a_) else 'west' if a_>0 else 'east' for a_,b_ in zip(Vt[0],Vt[1])]
+grava(pd.DataFrame(dict(marcador=cols,rotulo=[rot[c] for c in cols],ancora=anc,pc1=Vt[0],pc2=Vt[1])),'pca-marcadores_pesos.csv')   # ancora: lado do rótulo na ponta da seta
+rpm=np.corrcoef(Tsc[:,0],d.w)[0,1]
+val('pca-marcadores/pc1',ev[0]*100,1); val('pca-marcadores/pc2',ev[1]*100,1); val('pca-marcadores/r',rpm,2); VAL['pca-marcadores/n']=str(len(d))
+RES['pca-marcadores']=dict(n=len(d),ev=ev,r=rpm,pesos=pd.DataFrame(dict(pc1=Vt[0],pc2=Vt[1]),index=cols),
+    r_mistura={b:np.corrcoef(Tsc[(d.blend==b).values,0],d.w[d.blend==b])[0,1] for b in order[1:]},r_pc2=np.corrcoef(Tsc[:,1],d.w)[0,1])
+print('\nfig:pca-marcadores: n=%d EV'%len(d),(ev*100).round(1),'r(PC1, semana)=%.3f'%rpm,'\n',RES['pca-marcadores']['pesos'].round(2).T.to_string())
+
+# ---------- fig:pca-integrada e tab:pca-integrada: a abordagem original do projeto, refeita a partir dos dados brutos
+# Para cada mistura: PCA de cada técnica ao longo das datas → PC1 e PC2 por semana; mais viscosidade (ponto a 330 s-1, a
+# leitura da planilha original, todas as datas) e tensão superficial; só as semanas com as seis técnicas; variáveis
+# padronizadas dentro da mistura; PCA; K-médias com K de 2 a 5 sobre os PCs que somam 90% da variância (K escolhido pela
+# silhueta média: o menor K a menos de 0,10 da melhor silhueta). Escolhas de cada técnica:
+#   ATR e HATR: um espectro por acessório, mistura e data (sem as exportações "_1"; os 2 espectros "ATR" de 18/09 medidos no
+#               HATR contam como HATR); regiões e linha de base da fig:ftir-pca; centrados na média da mistura
+#   TG: todas as corridas (normais e deslocadas), massa (%) entre 40 e 400 °C a cada 1 °C
+#   UV-Vis: espectro do poço menos o branco, de 360 a 600 nm (abaixo disso a microplaca satura), a partir de 20/07
+#   sinal de cada PC por técnica: o maior peso em módulo positivo (o sinal é arbitrário)
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+PCAI_K=range(2,6); PCAI_TOL=0.10; PCAI_SEED=0
+Fp=F[~F.key.str.endswith('_1')&F.blend.isin(order)].assign(acc=lambda q: np.where(q.mcell=='IRIS / Diamond','ATR','HATR'))
+Fp=Fp.sort_values('time').groupby(['blend','acc','date']).last().reset_index()
+CV=pickle.load(open(cpath('tg_curves.pkl'),'rb')); TGRID=np.arange(40,400.1,1.0)
+Ul=pd.read_csv(cpath('uv_long.csv'),parse_dates=['date']); Ul=Ul[Ul.wl.between(360,600)&(Ul.date>='2026-07-20')]
+Ubr=Ul[Ul.well=='Branco'].set_index(['date','wl']).A
+def pcs_tecnica(datas,Y,tag):
+    Yc=Y-Y.mean(0); u,s,vt=np.linalg.svd(Yc,full_matrices=False); sc=u[:,:2]*s[:2]
+    for j in range(2):
+        if vt[j][np.argmax(np.abs(vt[j]))]<0: sc[:,j]*=-1
+    q=pd.DataFrame({tag+'1':sc[:,0],tag+'2':sc[:,1]}); q['w']=wk(pd.Series(datas)).values
+    return q.groupby('w').mean()
+rows=[]; esc=[]; hatr=[]
 for b in order:
-    s=Mt[(Mt.blend==b)].sort_values('date'); so=s[s['mean'].between(20,32)].groupby('date')['mean'].last()
-    L.append(pd.DataFrame(dict(mistura=b,data=so.index,ts=so.values))); R.append((so.index[-1],so.values[-1],b))
-    for _,r in s[~s['mean'].between(20.5,32)].iterrows():
-        yv=min(max(r['mean'],14.5),29.6); Xf.append(dict(lado='sup' if yv>20 else 'inf',data=r.date,y=yv,rotulo=f"{b}: \\num{{{r['mean']:.1f}}}"))
-# rótulo da falha abaixo (borda superior) ou acima (inferior) do ×, à esquerda se outra falha da mesma borda vier em até 14 dias
-Xf=pd.DataFrame(Xf).sort_values('data')
-Xf['ancora']=[('north' if r.lado=='sup' else 'south')+(' east' if ((Xf.lado==r.lado)&(Xf.data>r.data)&(Xf.data<=r.data+pd.Timedelta(days=14))).any() else ' west')
-              for r in Xf.itertuples()]
-grava(pd.concat(L),'F5a_series.csv'); rotulos('F5a',R,(14,30),4.2); grava(Xf,'F5a_falhas.csv')
-# (b) medidas do B10 principal e das réplicas B10A–F (sem falhas grosseiras); x = posição da amostra no eixo
-Rb=T[T.blend.str.match(r'B10[A-F]?$')&T['mean'].between(20,32)].sort_values(['blend','date']).copy()
-am=sorted(Rb.blend.unique()); rng=np.random.default_rng(0)
-Rb['x']=Rb.blend.map({b:i for i,b in enumerate(am)})+np.where(Rb.blend=='B10',rng.uniform(-0.22,0.22,len(Rb)),0)
-grava(pd.DataFrame(dict(amostra=Rb.blend,tipo=np.where(Rb.blend=='B10','principal',np.where(Rb.rep.notna(),'remedida','replica')),x=Rb.x,ts=Rb['mean'])),'F5b_b10.csv')
-
-# ---------- F8 correlação viscosidade × tensão (paradoxo de Simpson)
-d=W[(W.valid==True)&(W.ok==True)].dropna(subset=['eta_slope','ts']).copy()
-r0=stats.pearsonr(d.eta_slope,d.ts)
-for c in ['eta_slope','ts']: d[c+'_r']=smf.ols(f'{c} ~ C(blend)+C(w)',d).fit().resid
-r1=stats.pearsonr(d.eta_slope_r,d.ts_r)
-grava(srt(pd.DataFrame(dict(mistura=d.blend,eta=d.eta_slope,ts=d.ts,eta_res=d.eta_slope_r,ts_res=d.ts_r))),'F8_pontos.csv')
-print('Simpson n=%d r_pooled=%.2f r_resid=%.2f p=%.2f'%(len(d),r0[0],r1[0],r1[1]))
-
-# ---------- S1 artefatos do FTIR ((b) 3,4 × 3,6 cm; (c) 3,4 × 3,6 cm, y de 0,96 a 1,08)
-F=pd.read_pickle(cpath('ir_feat.pkl')); F['idx']=range(len(F)); S=pickle.load(open(cpath('ir_specs.pkl'),'rb'))
-A=F[F.atr_ok]; mainA=A[A.blend.isin(order)]
-c2=np.polyfit(mainA.pct,mainA.A_CO,2); xx=np.linspace(0,100,51); rng=np.random.default_rng(0)
-pts=[pd.DataFrame(dict(serie=b,pct=s.pct+rng.uniform(-1,1,len(s)),area=s.A_CO)) for b in order for s in [mainA[mainA.blend==b]]]
-rep=A[A.blend.isin(['B10A','B10B','B10C'])]
-grava(pd.concat(pts+[pd.DataFrame(dict(serie='replica',pct=10,area=rep.A_CO))]),'S1a_pontos.csv')
-grava(pd.DataFrame(dict(x=xx,y=np.polyval(c2,xx))),'S1a_ajuste.csv')
-cur=[]
-for _,r in F[(F.cell=='HATR')&(F.blend=='B0')].iterrows():
-    dd=S[r.key]; mm=(dd[:,0]>1650)&(dd[:,0]<1820); x,y=dd[mm,0],dd[mm,1]; k=reduz(x,y,3.4/170,3.6/0.24)
-    cur.append(pd.DataFrame(dict(classe='negativa' if y.min()<-0.01 else 'normal',nu=x[k],A=y[k])))
-grava(curvas(cur),'S1b_hatr.csv')
-L=[]; R=[]
-for b in ['B40','B50','B100']:
-    s=A[A.blend==b].sort_values('date'); r=s.r1715/s.r1715.iloc[:3].mean()
-    L.append(pd.DataFrame(dict(mistura=b,data=s.date.values,r=r.values))); R.append((s.date.iloc[-1],r.iloc[-1],b))
-grava(pd.concat(L),'S1c_series.csv'); rotulos('S1c',R,(0.96,1.08),3.6,dx=6)
-
-# ---------- S2 UV-Vis ((a) 5,25 × 4,0 cm; (b) 5,25 × 4,0 cm, y de 0,86 a 1,04)
-U=pd.read_csv(cpath('uv_long.csv'),parse_dates=['date']); U=U[(U.date>='2026-07-20')&U.wl.between(300,600)]
-E=pd.read_csv(cpath('uv_feat.csv'),parse_dates=['date'])
-cur=[]
-for b in ['B0','B50','B100']:
-    for dte,g in U[U.well==b].groupby('date'):
-        g=g.sort_values('wl'); k=reduz(g.wl,g.A,5.25/300,4.0/4.2); cur.append(pd.DataFrame(dict(mistura=b,wl=g.wl.values[k],A=g.A.values[k])))
-grava(curvas(cur),'S2a_espectros.csv')
-L=[]; R=[]
-for b in ['B100','B50']:
-    s=E[E.blend==b].sort_values('date'); a=s.A450/s.A450.iloc[:3].mean(); q=s.A450/s.A400; q=q/q.iloc[:3].mean()
-    L+=[pd.DataFrame(dict(serie=b+'_A450',data=s.date.values,v=a.values)),pd.DataFrame(dict(serie=b+'_razao',data=s.date.values,v=q.values))]
-    R+=[(s.date.iloc[-1],a.iloc[-1],b+' A$_{450}$'),(s.date.iloc[-1],q.iloc[-1],b+' A$_{450}$/A$_{400}$')]
-grava(pd.concat(L),'S2b_series.csv'); rotulos('S2b',R,(0.86,1.04),4.0,dx=5)
-
-# ---------- S3 artefato do TG ((a, b) 3,7 × 3,4 cm)
-CV=pickle.load(open(cpath('tg_curves.pkl'),'rb')); cur=[]
-for b in ['B0','B100']:
-    for _,r in TGm[TGm.blend==b].iterrows():
-        Tt,mm=CV[r.key][:2]; k=reduz(Tt,mm,3.7/400,3.4/105)
-        cur.append(pd.DataFrame(dict(mistura=b,classe='deslocada' if r['shift'] else 'normal',T=Tt[k],massa=mm[k])))
-grava(curvas(cur),'S3ab_curvas.csv')
-grava(pd.DataFrame(dict(classe=np.where(TGm['shift'],'deslocada','normal'),res400=TGm.res400.clip(-1,4),dT50=TGm.dT50)),'S3c_residuo.csv')
+    partes=[]
+    for acc in ['ATR','HATR']:
+        q=Fp[(Fp.blend==b)&(Fp.acc==acc)].sort_values('date'); Y=X[q.idx.values][:,MIR]-X[q.idx.values][:,MOFF].mean(1)[:,None]
+        partes.append(pcs_tecnica(q.date.values,Y,acc))
+    q=TGm[TGm.blend==b].sort_values('date'); partes.append(pcs_tecnica(q.date.values,np.array([np.interp(TGRID,CV[k][0],CV[k][1]) for k in q.key]),'TG'))
+    u=Ul[Ul.well==b]; u=u.assign(A=u.A.values-Ubr.reindex(pd.MultiIndex.from_frame(u[['date','wl']])).values)
+    Pu=u.pivot_table(index='date',columns='wl',values='A'); partes.append(pcs_tecnica(Pu.index.values,Pu.values,'UV'))
+    v=Vr[Vr.blend==b]; partes.append(pd.DataFrame({'visc':v.visc_last.values},index=wk(v.date).values).groupby(level=0).mean())
+    t=Tr[(Tr.blend==b)&Tr.ok].sort_values(['date','rep']).groupby('date',as_index=False).last()
+    partes.append(pd.DataFrame({'ts':t['mean'].values},index=wk(t.date).values).groupby(level=0).mean())
+    D=pd.concat(partes,axis=1); D=D[D.index>=0]
+    h=D[['HATR1','visc']].dropna(); hatr.append(dict(mistura=b,n=len(h),r=np.corrcoef(h.HATR1,h.visc)[0,1]))
+    D=D.dropna(); Z=(D-D.mean())/D.std()
+    u_,s_,vt_=np.linalg.svd(Z.values,full_matrices=False); ev=s_**2/np.sum(s_**2); sc=u_*s_
+    n90=int(np.searchsorted(np.cumsum(ev),0.90)+1); sck=sc[:,:n90]          # o K-médias agrupa os PCs que somam 90% da variância
+    sil={k:silhouette_score(sck,KMeans(k,n_init=50,random_state=PCAI_SEED).fit_predict(sck)) for k in PCAI_K if k<len(D)}
+    K=min(k for k,v in sil.items() if v>=max(sil.values())-PCAI_TOL)
+    g=KMeans(K,n_init=50,random_state=PCAI_SEED).fit_predict(sck)
+    g=pd.Series(g).map({c:i for i,c in enumerate(pd.unique(g))}).values      # grupo 0 = o da primeira semana
+    rows.append(dict(mistura=b,semanas=len(D),pc1=ev[0]*100,pc2=ev[1]*100,n90=n90,K=K,silhueta=sil[K],
+                     r=np.corrcoef(sc[:,0],D.index)[0,1],grupos=[list(D.index[g==i]) for i in range(K)]))
+    esc.append(pd.DataFrame(dict(mistura=b,semana=D.index,pc1=sc[:,0],pc2=sc[:,1],grupo=g)))
+    val(f'pca-integrada/{b}/pc1',ev[0]*100,1); val(f'pca-integrada/{b}/pc2',ev[1]*100,1); VAL[f'pca-integrada/{b}/K']=str(K); val(f'pca-integrada/{b}/sil',sil[K],2)
+PCAI=pd.DataFrame(rows); RES['pca-integrada']=PCAI; RES['hatr-visc']=pd.DataFrame(hatr)
+grava(pd.concat(esc),'pca-integrada_escores.csv')
+print('\nfig:pca-integrada:'); print(PCAI.round(2).to_string()); print('PC1 do HATR × viscosidade (330 s-1), por mistura:'); print(RES['hatr-visc'].round(2).to_string())
 
 with open(os.path.join(DADOS,'valores.tex'),'w') as fh:
     fh.write('% Gerado por data/analise_dados_brutos/bx_pipeline_dados_brutos.py; não editar à mão.\n')
     for k,v in VAL.items(): fh.write(f'\\pgfkeyssetvalue{{/bx/{k}}}{{{v}}}\n')
+
+
+# ==================== tabelas geradas (src/tabelas/) ====================
+
+def br(v,nd):   # número com vírgula decimal e sinal de menos tipográfico; sem "-0"
+    s=f'{v:.{nd}f}'
+    if float(s)==0: s=s.lstrip('-')
+    return s.replace('.',',').replace('-','$-$')
+def br_p(p): return '$<$0,001' if p<0.001 else br(p,3 if p<0.01 else 2)
+def tabela(nome,caption,label,colspec,cabecalho,linhas,legenda):
+    corpo=['% Gerado por data/analise_dados_brutos/bx_pipeline_dados_brutos.py; não editar à mão.',
+           r'\begin{table}[htbp]',r'\centering',r'\caption{'+caption+'}',r'\label{'+label+'}',r'\small',
+           r'\begin{tabular}{'+colspec+'}',r'\toprule',cabecalho+r' \\',r'\midrule']+linhas+[
+           r'\bottomrule',r'\end{tabular}',r'\legend{'+legenda+'}',r'\fonte{Elaboração própria.}',r'\end{table}']
+    with open(os.path.join(TAB,nome+'.tex'),'w') as fh: fh.write('\n'.join(corpo)+'\n')
+    print('tabela',nome)
+
+# tab:desempenho — performance.csv e, para a amplitude, variance_decomp.csv
+P=pd.read_csv(cpath('performance.csv')).set_index('var'); D=pd.read_csv(cpath('variance_decomp.csv')).set_index('var')
+spec=[('Viscosidade newtoniana, até 17/09 (cP)','eta_slope','Viscosidade newtoniana (inclinação), até 17/09',3,3,4,0),
+      ('Tensão superficial (mN/m)','ts','Tensão superficial (sem falhas grosseiras)',2,2,3,0),
+      ('FTIR, área C=O (ATR)','A_CO','FTIR área C=O (ATR)',3,3,3,1),
+      ('FTIR, ombro C=O ($A_{1715}/A_{1742}$)','r1715','FTIR ombro C=O A1715/A1742',4,4,None,None),
+      ('UV-Vis, $A_{450}$','A450','UV-Vis A450 (carotenoides)',3,3,3,1),
+      ('UV-Vis, $A_{450}/A_{400}$','r450_400','UV-Vis razão A450/A400',4,4,None,None),
+      (r'TG, $T_{50}$ sem corridas deslocadas (\textdegree C)','T50_tg','TG T50, corridas normais',1,1,2,0)]
+lin=[]
+for lab,v,dv,ns,nm,nb,nB in spec:
+    r=P.loc[v]; mb='---' if nB is None else ('$>$100' if r.minB>100 else br(r.minB,nB))
+    lin.append(f'{lab} & {br(r.s_rep,ns)} & {br(r.MDC,nm)} & '+('---' if nb is None else br(r.sens_por_pctB,nb))+
+               f' & {mb} & {br(D.loc[dv,"span_over_MDC"],1)} \\\\')
+tabela('tab_desempenho',
+       'Desempenho de cada técnica: desvio-padrão residual entre semanas ($s$), mudança mínima detectável (MDC), sensibilidade ao teor ($b$) e menor diferença de teor distinguível',
+       'tab:desempenho','p{4.4cm}ccccc',
+       r'Técnica e variável & $s$ & MDC & $b$ (por p.p.) & \makecell{Menor diferença\\de teor (p.p.)} & \makecell{Amplitude\\em MDC}',lin,
+       'As razões $A_{1715}/A_{1742}$ e $A_{450}/A_{400}$ medem a forma das bandas e não são usadas para quantificar o teor. Amplitude: diferença entre as médias de B0 e B100 dividida pela MDC.')
+
+# tab:variacao — trends_mdc.csv
+T=pd.read_csv(cpath('trends_mdc.csv'))
+spec=[('Viscosidade newtoniana (cP), até 17/09','Viscosidade newtoniana, até 17/09 (cP)',3),('Tensão superficial (mN/m)','Tensão superficial (mN/m)',2),
+      ('FTIR área C=O (ATR)','FTIR, área C=O (ATR)',3),('FTIR ombro C=O A1715/A1742','FTIR, ombro C=O ($A_{1715}/A_{1742}$)',4),
+      ('UV-Vis A450','UV-Vis, $A_{450}$',3),('UV-Vis A450/A400','UV-Vis, $A_{450}/A_{400}$',3),
+      ('TG T50 (°C), corridas normais',r'TG, $T_{50}$ sem corridas deslocadas (\textdegree C)',0)]
+lin=[]
+for tec,lab,nd in spec:
+    lin.append(r'\multicolumn{7}{l}{\textit{'+lab+r'}} \\')
+    for _,r in T[T.tecnica==tec].iterrows():
+        lin.append(f'\\quad {r.blend} & {int(r.n)} & {br(r.delta,nd)} & [{br(r.lo,nd)}; {br(r.hi,nd)}] & {br(r.delta_MDC,2)} & {br(r.maxabsCI_MDC,1)} & {br_p(r.MK_p)} \\\\')
+tabela('tab_variacao','Variação de cada marcador no período de armazenamento','tab:variacao','lcccccc',
+       r'Mistura & $n$ & $\Delta$ & IC 95\% de $\Delta$ & $\Delta$/MDC & \makecell{Maior $|\Delta|$\\compatível (MDC)} & $p$ (MK)',lin,
+       r'$n$: número de datas; $\Delta$: inclinação de Theil--Sen multiplicada pela duração da série; maior $|\Delta|$ compatível: maior valor absoluto do intervalo de confiança de $\Delta$, em MDC; $p$: teste de Mann--Kendall. As razões não são calculadas para o B0.')
+
+# tab:pca-integrada — resultado da seção fig:pca-integrada
+lin=[f'{r.mistura} & {r.semanas} & {br(r.pc1,1)} & {br(r.pc2,1)} & {r.n90} & {r.K} & {br(r.silhueta,2)} & {br(r.r,2)} \\\\' for r in PCAI.itertuples()]
+tabela('tab_pca_integrada',
+       'PCA integrada por mistura, na abordagem original do projeto: variância explicada, número de componentes para 90\\%, agrupamento por $K$-médias e correlação do PC1 com a semana',
+       'tab:pca-integrada','lccccccc',
+       r'Mistura & Semanas & PC1 (\%) & PC2 (\%) & \makecell{PCs para\\90\%} & $K$ & Silhueta & \makecell{$r$(PC1,\\semana)}',lin,
+       r'Variáveis de entrada: PC1 e PC2 das PCAs feitas por mistura com os espectros de ATR e de HATR (700 a 1800 e 2800 a 3050~cm$^{-1}$), as curvas de TG de todas as corridas (40 a 400~\textdegree C) e os espectros de UV-Vis (360 a 600~nm, descontado o branco), mais a viscosidade (ponto a 330~s$^{-1}$) e a tensão superficial, padronizadas dentro de cada mistura. Usadas só as semanas com as seis técnicas. $K$-médias sobre os componentes que somam 90\% da variância, com $K$ escolhido pela silhueta média, preferindo o menor $K$ a menos de 0,10 da melhor silhueta. O sinal do PC1 é arbitrário em cada mistura.')

@@ -1,0 +1,166 @@
+% =====================================================================
+% Capítulo 4 (continuação) — seções 4.4 a 4.7
+% Este arquivo é chamado no final de 04-resultados.tex.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+\section{Erros sistemáticos de medição}
+\label{sec:artefatos}
+
+Erros sistemáticos são desvios que afetam da mesma forma um conjunto de medidas, por exemplo todas as misturas medidas em uma mesma sessão, e por isso não diminuem com a repetição; diferem dos erros aleatórios e dos valores atípicos (\textit{outliers}), que afetam medidas isoladas. Nas seções anteriores, várias tendências aparentes coincidiram com mudanças no funcionamento dos instrumentos, sempre afetando todas as misturas ao mesmo tempo, inclusive o B0. A \autoref{fig:artefatos} mostra os quatro casos mais importantes, e a \autoref{tab:artefatos} resume os erros sistemáticos encontrados e a verificação que os identifica.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Erros sistemáticos de medição identificados no período}
+  \label{fig:artefatos}
+  \input{figuras/artefatos}
+  \legend{(a) Intercepto $\tau_0$ da reta $\tau \times \dot\gamma$ de cada corrida do viscosímetro (1~D\,cm$^{-2}$ = 0,1~Pa); (b) tensão superficial do B0 e do B100, com as leituras excluídas (\texttimes) e, no eixo da direita, a temperatura registrada pelo tensiômetro; (c) $A_{450}$ de cada mistura dividida pela média das quatro primeiras datas; (d) $T_{50}$ de todas as corridas de TG, normais e deslocadas. Linhas tracejadas: datas em que cada mudança começou.}
+  \fonte{Elaboração própria.}
+\end{figure}
+
+\textbf{Viscosímetro.} Até 17/09, a reta $\tau \times \dot\gamma$ de todas as misturas passava praticamente pela origem: o intercepto $\tau_0$ ficou entre $-0{,}3$ e 0,6~D\,cm$^{-2}$ (\autoref{fig:artefatos}a). A partir de 25/09, ele subiu para 0,9 a 2,8~D\,cm$^{-2}$ em todas as misturas, inclusive no B0, embora a reta continuasse bem ajustada ($R^2 > 0{,}997$). Um intercepto diferente de zero é o sinal de um desvio do zero do torque, e não de uma mudança do fluido: um líquido newtoniano não oferece resistência a uma taxa de cisalhamento nula. Pela \autoref{eq:newton}, esse desvio soma $\tau_0/\dot\gamma$ à viscosidade aparente. Com $\tau_0 \approx 2$~D\,cm$^{-2}$ (0,2~Pa) e $\dot\gamma = 330$~s$^{-1}$, o acréscimo é de cerca de 0,6~cP, exatamente a ordem do salto observado na leitura pontual usada na planilha original: de 17/09 para 25/09, ela subiu de 11 a 29\% nas sete misturas (de 2,46 para 3,04~cP no B0 e de 3,55 para 4,07~cP no B100). Depois de 25/09, a própria inclinação também se tornou errática, e todas essas corridas foram excluídas. O início do desvio coincide com a troca de operador do viscosímetro, que durou duas semanas a partir de 25/09. O desvio, porém, continuou nas medidas de 15/10 e 22/10, depois do retorno do operador habitual e sem mudança conhecida no procedimento, de modo que a causa exata não pôde ser identificada. A verificação do intercepto em cada corrida, proposta na \autoref{sec:sintese}, o teria detectado já no primeiro dia. A temperatura das corridas era de 40~°C, conferida com a sonda antes de cada análise; as temperaturas gravadas nos arquivos são as do ambiente, porque a sonda fica fora da amostra durante a corrida, e foram desconsideradas.
+
+\textbf{Tensiômetro.} Quatro leituras foram fisicamente impossíveis, entre 103 e 106~mN/m, e três ficaram muito abaixo das demais da mesma mistura: 15,0~mN/m no B10, 15,9~mN/m no B40 e 21,7~mN/m no B100 (\autoref{fig:artefatos}b). A partir de 29/09, a temperatura registrada passou a ser exatamente 40,00~°C em todas as medidas, o que indica um sensor travado, e não um controle perfeito. A queda da tensão superficial discutida na \autoref{sec:envelhecimento} se concentra nesse período e aparece também no B0.
+
+\textbf{FTIR.} No acessório HATR, a banda C=O apareceu negativa no B0 em quatro datas, o que indica que o espectro de referência (\textit{background}) foi registrado com resíduo de éster no cristal. Em 23/09, por um engano do operador, a resolução passou de 2 para 4~cm$^{-1}$, o que produziu um degrau na forma da banda C=O em todas as misturas. Por isso, índices de forma de banda, como $A_{1715}/A_{1742}$, só são comparáveis dentro de um mesmo conjunto de parâmetros de aquisição.
+
+\textbf{UV-Vis.} Além da saturação abaixo de cerca de 360~nm, que impediu a medida das bandas de dienos e trienos conjugados, a $A_{450}$ de todas as misturas caiu de forma simultânea entre 26/08 e 04/09 (\autoref{fig:artefatos}c): de 4 a 11\% em B20 a B100 e mais de 20\% no B10. Uma queda igual em todos os poços, na mesma data, é a assinatura de uma mudança no volume pipetado ou na leitura da placa, e não de uma transformação química. Como o volume nominal foi sempre de 150~$\mu$L, a queda indica uma diferença no volume efetivamente dispensado ou na leitura da placa nessa sessão.
+
+\textbf{Termogravimetria.} A partir de 13/08, 26 das 84 corridas das sete misturas, em todas as misturas e também no B0, saíram deslocadas: $T_{50}$ de 25 a 94~°C abaixo da referência e quase nenhum resíduo a 400~°C (\autoref{fig:artefatos}d). Quatro observações indicam que o deslocamento vem do ensaio, e não da amostra. Primeiro, as curvas deslocadas aparecem em todas as misturas, inclusive no B0, que não oxida no período. Segundo, elas se alternam com curvas normais na mesma sessão e com o mesmo operador: o B0, por exemplo, saiu deslocado em 03/09 e 10/09, normal em 17/09 e 24/09 e deslocado de novo em 01/10 e 08/10, o que uma transformação química da amostra não faria. Terceiro, a massa inicial é a mesma nos dois grupos (em média 18,7 e 18,1~mg). Quarto, a curva inteira se antecipa: em média, $T_{10}$, $T_{50}$ e $T_{90}$ ficam 37, 58 e 60~°C abaixo das corridas normais, e o resíduo a 400~°C cai de 2,2 para 0,5\%. Esse padrão é o de uma evaporação mais rápida da amostra, Como todas as corridas foram feitas com cadinho tampado, as causas mais prováveis são diferenças no assentamento da tampa, na distribuição da amostra no cadinho ou na vazão de gás; em líquidos voláteis, o resultado da TG é muito sensível a esses detalhes \cite{quiroga2017}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Erros sistemáticos de medição encontrados e verificação que os identifica}
+  \label{tab:artefatos}
+  \small
+  \begin{tabular}{p{2.2cm}p{2.7cm}p{4.0cm}p{4.6cm}}
+    \toprule
+    Técnica & Erro sistemático & Como aparece & Verificação ou correção \\
+    \midrule
+    Viscosímetro & Offset de torque a partir de 25/09, com a troca de operador & Intercepto $\tau_0$ de 0,9 a 2,8~D\,cm$^{-2}$; leitura a 330~s$^{-1}$ sobe 11 a 29\% em todas as misturas, inclusive no B0 & Exigir reta $\tau \times \dot\gamma$ pela origem; autozero; óleo padrão no dia; usar a inclinação, não um ponto \\
+    Viscosímetro & Temperatura da corrida não gravada & A sonda, fora da amostra, registra o ambiente (22 a 30~°C) & Registrar a temperatura do banho (40~°C) em cada corrida \\
+    Tensiômetro & Leituras impossíveis ou muito baixas & 103 a 106~mN/m (quatro vezes); 15,0, 15,9 e 21,7~mN/m & Triplicata com anel flambado; aceitar só se o desvio-padrão for menor que 0,3~mN/m \\
+    Tensiômetro & Sensor de temperatura travado & $T$ = 40,00~°C exatos a partir de 29/09 & Conferir o sensor; anotar a temperatura do banho \\
+    FTIR (HATR) & \textit{Background} com resíduo de éster & Banda C=O negativa no B0 em quatro datas & Registrar o espectro do cristal limpo antes de cada amostra \\
+    FTIR & Mudança de resolução em 23/09 & Degrau na forma da banda C=O em todas as misturas & Fixar os parâmetros de aquisição no método \\
+    UV-Vis (microplaca) & Saturação abaixo de cerca de 360~nm & Bandas em 232 e 268~nm inacessíveis & Diluir em solvente e usar cubeta de quartzo \\
+    UV-Vis (microplaca) & Variação do volume no poço & $A_{450}$ cai de 4 a 11\% em 04/09 em todos os poços & Usar razões dentro do espectro ou volume aferido \\
+    TG & Curvas deslocadas a partir de 13/08 & 26 de 84 corridas, inclusive no B0: $T_{50}$ de 25 a 94~°C menor e quase sem resíduo a 400~°C & Mesmo cadinho, tampa, vazão e massa ($15 \pm 1$~mg); repetir a corrida quando o B0 sair da faixa \\
+    \bottomrule
+  \end{tabular}
+  \fonte{Elaboração própria.}
+\end{table}
+
+Os erros sistemáticos têm duas características em comum. Primeiro, afetam todas as misturas na mesma data, inclusive o B0; por isso, o controle negativo e o modelo aditivo, que separa o efeito do dia, foram as ferramentas que os revelaram. Segundo, cada um tem uma verificação simples que o teria detectado no dia da medida, o que sustenta a hipótese H3.
+
+% ---------------------------------------------------------------------
+\section{Correlação entre propriedades}
+\label{sec:correlacoes}
+
+O projeto previa usar matrizes de correlação de Pearson para identificar propriedades que se alteram de forma associada ao longo do envelhecimento. A \autoref{fig:correlacao} mostra por que essas correlações precisam ser calculadas com cuidado em misturas BX.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Correlação entre propriedades com todas as misturas juntas e depois de retirar a mistura e a semana}
+  \label{fig:correlacao}
+  \input{figuras/correlacao}
+  \legend{(a) Viscosidade newtoniana e tensão superficial de todas as medidas válidas, coloridas pela mistura, com a reta de regressão do conjunto; (b) resíduos das mesmas variáveis no modelo aditivo da \autoref{eq:aditivo}; (c) coeficiente de Pearson de todos os pares de marcadores de composição, com todas as medidas juntas e entre os resíduos. A faixa cinza indica $|r| < 0{,}28$, valor abaixo do qual a correlação não é significativa a 5\% para cerca de 50 pares.}
+  \fonte{Elaboração própria.}
+\end{figure}
+
+Com todas as medidas das sete misturas juntas, viscosidade e tensão superficial se correlacionam fortemente ($r = 0{,}75$; $n = 54$; \autoref{fig:correlacao}a). Essa correlação, porém, vem inteiramente da composição: as duas propriedades crescem com o teor de biodiesel, e o B100 ocupa sozinho o canto superior direito do gráfico. Depois de retirar o efeito da mistura e da semana, a correlação cai para $r = 0{,}13$ ($p = 0{,}36$; \autoref{fig:correlacao}b). O mesmo acontece com todos os pares de técnicas (\autoref{fig:correlacao}c): com as misturas juntas, as correlações vão de 0,28 a 0,99; entre os resíduos, nenhuma passa de $|r| = 0{,}27$. Só dois pares residuais têm $p < 0{,}05$ (tensão e $A_{450}$, $r = 0{,}27$; área C=O e $A_{450}$, $r = -0{,}23$), ambos fracos e sem interpretação física comum.
+
+Esse é um exemplo do paradoxo de Simpson \cite{simpson1951}: a associação observada no conjunto não existe dentro de cada grupo. Os dados da planilha original do laboratório, com a viscosidade lida a 330~s$^{-1}$ e 12 semanas, mostram o mesmo fenômeno de três maneiras. Com as 84 medidas juntas, a correlação entre viscosidade e tensão é $r = 0{,}35$. Dentro de cada mistura, ao longo do tempo, ela varia de $-0{,}34$ a $0{,}27$, sem sinal consistente; padronizar cada variável dentro da sua mistura e juntar as misturas leva a $r = -0{,}03$. Entre as misturas, dentro de cada semana, a correlação é alta, de 0,57 a 0,97 em dez das 12 semanas, porque reflete a composição; nas duas últimas, afetadas por leituras anômalas de tensão, ela cai. Com a viscosidade newtoniana até 17/09, a correlação dentro de cada mistura vai de $-0{,}58$ (B30) a $0{,}22$ (B100), com 6 a 8 semanas, e entre as misturas, de 0,69 a 0,98.
+
+A padronização, em si, não muda o coeficiente de Pearson, que já é calculado sobre valores padronizados (\autoref{eq:pearson}); o que muda o resultado é o nível em que a padronização é feita, dentro de cada mistura ou dentro de cada semana, porque ela remove a variação entre misturas ou entre datas. Correlações calculadas ao longo do tempo também são sensíveis a erros sistemáticos comuns a todas as variáveis medidas no mesmo dia. Em uma primeira rodada de análise, com a viscosidade da planilha, o primeiro componente das PCAs de HATR de cada mistura se correlacionou com a viscosidade, com $r$ entre $-0{,}60$ e $-0{,}75$ em cinco misturas; essas correlações dependiam, em boa parte, das semanas 9 e 10, justamente as do salto de viscosidade causado pelo offset do viscosímetro.
+
+As correlações entre propriedades, portanto, refletem a composição das misturas quando todas são analisadas juntas e não indicam um fenômeno comum de envelhecimento quando a composição e o dia de medição são removidos. A hipótese original de que as propriedades se alterariam de forma associada pela oxidação não encontra apoio nesses dados, o que é coerente com a ausência de envelhecimento detectável (\autoref{sec:envelhecimento}): sem variação real no tempo, não há o que correlacionar além do ruído.
+
+% ---------------------------------------------------------------------
+\section{Análise de componentes principais}
+\label{sec:pca}
+
+A PCA foi a principal ferramenta multivariada prevista no projeto. Ela foi aplicada de três formas, que respondem a perguntas diferentes.
+
+\subsection{PCA dos espectros de FTIR}
+
+Como mostrado na \autoref{sec:composicao}, a PCA dos 98 espectros de FTIR é dominada pela composição: o primeiro componente explica 97,3\% da variância e se correlaciona com o teor de biodiesel ($r = 0{,}997$), e o segundo (1,5\%) reflete variações de intensidade na região C--H, sem relação com o teor nem com o tempo. Nenhum componente separa as amostras por data de medição. Diferentemente do que \citeonline{savi2017} observaram em biodiesel oxidado a 110~°C, em que a PCA separou estágios de degradação, aqui não há estágios a separar.
+
+\subsection{PCA integrada por mistura}
+
+A abordagem original do projeto reuniu, para cada mistura, os dois primeiros componentes das PCAs de ATR, HATR, TG e UV-Vis, a viscosidade e a tensão superficial, em uma PCA integrada seguida de agrupamento por $K$-médias. A \autoref{tab:pca-integrada} resume os resultados, e a \autoref{fig:pca-integrada} mostra os escores de três misturas.
+
+\input{tabelas/tab_pca_integrada}
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Escores da PCA integrada por mistura, coloridos pela semana}
+  \label{fig:pca-integrada}
+  \input{figuras/pca-integrada}
+  \legend{Círculos e quadrados indicam os dois grupos formados pelo $K$-médias; os números são as semanas. O sinal dos componentes é arbitrário em cada mistura.}
+  \fonte{Elaboração própria.}
+\end{figure}
+
+Três resultados se repetem em todas as misturas. O primeiro componente explica apenas 29 a 37\% da variância, e são necessários quatro ou cinco componentes para chegar a 90\%: não há uma direção dominante, o que indica que as técnicas compartilham pouca informação ao longo do tempo dentro de uma mesma mistura. O $K$-médias escolhe sempre dois grupos, mas com silhueta média de 0,15 a 0,32, faixa em que não há estrutura de grupos substancial \cite{rousseeuw1987}. E os dois grupos separam, em geral, as semanas iniciais das finais: no B0, as semanas 2 a 8 das semanas 10 a 12; no B50, as semanas 2, 3 e 6 das demais.
+
+Essa separação temporal poderia sugerir estágios de envelhecimento, como previa o projeto. As variáveis de entrada, porém, incluem a viscosidade lida a 330~s$^{-1}$, afetada pelo offset do viscosímetro a partir da semana 9, e a tensão superficial, com a queda de outubro que também aparece no B0 (\autoref{sec:artefatos}). Além disso, o sinal dos componentes de cada técnica é arbitrário em cada mistura, de modo que um mesmo peso positivo não tem o mesmo significado químico em misturas diferentes. Em uma primeira versão, o UV-Vis ainda estava desalinhado das demais técnicas em até 17 dias; o alinhamento pela data, usado aqui, não altera as conclusões. O agrupamento temporal reflete, portanto, as mudanças no sistema de medição, e não estágios de degradação.
+
+\subsection{PCA dos marcadores escalares}
+
+Como os marcadores escalares têm o mesmo significado em todas as misturas, eles permitem uma PCA conjunta, com cada marcador padronizado dentro da sua mistura. A \autoref{fig:pca-marcadores} mostra o resultado para os cinco marcadores com tendência no período.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{PCA dos marcadores escalares, com B10 a B100 juntas e cada marcador padronizado dentro da sua mistura}
+  \label{fig:pca-marcadores}
+  \input{figuras/pca-marcadores}
+  \legend{(a) Escore de cada semana no primeiro componente, por mistura; (b) pesos dos cinco marcadores nos dois primeiros componentes. O B0 não entra na análise porque não tem os marcadores de éster e de carotenoides.}
+  \fonte{Elaboração própria.}
+\end{figure}
+
+O primeiro componente explica 45,3\% da variância e acompanha o tempo de forma muito regular: $r = 0{,}90$ com a semana nas 61 observações, e de 0,86 a 0,98 em cada mistura. Os pesos têm leitura química direta: a $A_{450}$ ($-0{,}51$) e a razão $A_{450}/A_{400}$ ($-0{,}58$) diminuem, e o ombro da carbonila ($+0{,}47$) aumenta, ao longo do componente. Seria, à primeira vista, a assinatura da oxidação inicial descrita por \citeonline{savi2017}: perda de carotenoides e formação de carbonilas de oxidação. O segundo componente (21,9\%) é dominado pela tensão superficial ($-0{,}56$) e pela banda =C--H \textit{cis} ($-0{,}75$) e não tem relação com o tempo.
+
+Cada peso do primeiro componente, porém, tem uma explicação instrumental documentada nas seções anteriores. A queda da $A_{450}$ é o degrau de 04/09, simultâneo em todos os poços. A queda da razão $A_{450}/A_{400}$ é maior nas misturas mais diluídas e nula no B100, o oposto do esperado para o consumo de carotenoides. A subida do ombro da carbonila não é específica do biodiesel e atravessa a mudança de resolução do FTIR. A queda da tensão superficial aparece também no B0. E o B0, que seria o controle negativo, não pode entrar nessa análise, porque não tem os marcadores de éster e de carotenoides. No B100, nenhuma dessas variações passa de cerca de 1~MDC.
+
+A PCA soma pequenas derivas monotônicas e comuns a todas as misturas em um único eixo, e por isso produz uma correlação alta com o tempo. Essa correlação mostra que as derivas existem e têm o mesmo sentido em todas as misturas; ela não mostra que sejam químicas. A PCA descreve a estrutura dos dados, mas a atribuição dessa estrutura a um fenômeno exige controles, como o B0, que o acompanhem, e uma referência de amostra sabidamente oxidada.
+
+As três análises convergem: a única estrutura robusta nos dados é a composição. A estrutura temporal existe, mas é explicada pelo sistema de medição, e não pelo envelhecimento das misturas.
+
+% ---------------------------------------------------------------------
+\section{Síntese por técnica e recomendações de protocolo}
+\label{sec:sintese}
+
+A \autoref{tab:sintese} reúne o desempenho de cada técnica para a composição e para o envelhecimento. FTIR, UV-Vis e viscosidade medem bem a composição; nenhuma técnica mostrou envelhecimento do B100 que se sustentasse contra o ruído e contra o controle B0.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Síntese do desempenho de cada técnica para composição e envelhecimento}
+  \label{tab:sintese}
+  \small
+  \begin{tabular}{p{3.2cm}p{2.0cm}p{1.8cm}p{2.8cm}p{3.4cm}}
+    \toprule
+    Técnica e marcador & Menor diferença de teor (p.p.) & MDC & Variação do B100 no período (MDC) & Conclusão \\
+    \midrule
+    FTIR, área C=O (ATR) & 3,6 (erro da calibração: 1,8) & 0,23 & $-0{,}7$ & Melhor técnica para composição \\
+    UV-Vis, $A_{450}$ & 5,5 & 0,082 & $-2{,}1$, degrau em 04/09 em todos os poços & Composição sim; a queda vem do volume no poço \\
+    Viscosidade newtoniana, até 17/09 & 13 & 0,13~cP & $-0{,}2$ (sete semanas válidas) & Composição sim; dados a partir de 25/09 inválidos \\
+    TG, $T_{50}$ sem corridas deslocadas & 29 & 21~°C & $+0{,}3$ ($p = 0{,}56$) & Composição sim; 31\% das corridas deslocadas \\
+    Tensão superficial & $> 100$ & 2,6~mN/m & $-1{,}2$, mas o B0 também cai & Não serve com o protocolo atual \\
+    FTIR, ombro C=O ($A_{1715}/A_{1742}$) & --- & 0,0070 & $+0{,}6$, igual nas outras misturas & Oxidação não detectada \\
+    UV-Vis, $A_{450}/A_{400}$ & --- & 0,023 & 0,0 & Pigmento intacto no B100 \\
+    \bottomrule
+  \end{tabular}
+  \fonte{Elaboração própria.}
+\end{table}
+
+Os resultados permitem recomendar um protocolo mínimo para o acompanhamento de misturas BX em um laboratório de controle de qualidade:
+
+\begin{itemize}
+  \item \textbf{Composição:} usar a área da banda C=O no FTIR-ATR, com calibração própria, para verificar o teor de biodiesel; a $A_{450}$ no visível é uma alternativa rápida, desde que o volume no poço seja aferido.
+  \item \textbf{Viscosidade:} registrar a curva de fluxo completa e usar a inclinação, verificando a cada corrida se a reta passa pela origem; fazer o autozero e medir um óleo padrão no início de cada sessão; registrar a temperatura do banho.
+  \item \textbf{Tensão superficial:} medir em triplicata, com o anel flambado entre as leituras, e aceitar a medida só se o desvio-padrão for menor que 0,3~mN/m; conferir o sensor de temperatura.
+  \item \textbf{FTIR:} registrar o espectro do cristal limpo antes de cada amostra e manter fixos os parâmetros de aquisição durante todo o estudo.
+  \item \textbf{UV-Vis:} para os marcadores de oxidação em 232 e 268~nm, diluir a amostra em solvente e usar cubeta de quartzo; na microplaca, preferir razões dentro do mesmo espectro.
+  \item \textbf{TG:} padronizar cadinho, tampa, vazão de gás e massa, e repetir a corrida sempre que o B0 sair da sua faixa habitual.
+  \item \textbf{Controles:} medir o B0 em todas as sessões, como controle negativo, e incluir uma amostra deliberadamente oxidada, como controle positivo; acompanhar um indicador direto do estado oxidativo, como o tempo de indução, que indica a perda de estabilidade antes que acidez e insolúveis se alterem \cite{christensen2014}.
+\end{itemize}

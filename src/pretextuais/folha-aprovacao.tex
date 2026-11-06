@@ -1,0 +1,36 @@
+% ---------------------------------------------------------------------
+% Folha de aprovação (elemento obrigatório pela ABNT NBR 14724)
+% Preencha a data da defesa e os nomes da banca.
+% Se o departamento fornecer uma folha assinada, ela pode substituir esta.
+% ---------------------------------------------------------------------
+\begin{folhadeaprovacao}
+  \begin{center}
+    {\ABNTEXchapterfont\large\imprimirautor}
+
+    \vspace*{\fill}\vspace*{\fill}
+    \begin{center}
+      \ABNTEXchapterfont\bfseries\Large\imprimirtitulo
+    \end{center}
+    \vspace*{\fill}
+
+    \hspace{.45\textwidth}
+    \begin{minipage}{.5\textwidth}
+      \imprimirpreambulo
+    \end{minipage}%
+    \vspace*{\fill}
+  \end{center}
+
+  Trabalho aprovado. \imprimirlocal, \pendente{data da defesa}:
+
+  \assinatura{\textbf{\imprimirorientador} \\ Orientadora}
+  \assinatura{\textbf{\pendente{Nome do membro da banca}} \\ \pendente{Instituição}}
+  \assinatura{\textbf{\pendente{Nome do membro da banca}} \\ \pendente{Instituição}}
+
+  \begin{center}
+    \vspace*{0.5cm}
+    {\large\imprimirlocal}
+    \par
+    {\large\imprimirdata}
+    \vspace*{1cm}
+  \end{center}
+\end{folhadeaprovacao}

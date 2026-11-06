@@ -1,0 +1,17 @@
+% ---------------------------------------------------------------------
+% comandos-tcc.tex
+% Pacotes e comandos usados pelos capítulos do TCC BX. Incluído por
+% includes/preamble.tex (graphicx, xcolor e amsmath já vêm de lá).
+% ---------------------------------------------------------------------
+\usepackage{booktabs}   % \toprule, \midrule, \bottomrule nas tabelas
+\usepackage{makecell}   % quebras de linha dentro de células (\makecell)
+\usepackage{lastpage}   % número total de páginas na ficha catalográfica
+
+% Marca, em vermelho, frases que dependem de confirmação no laboratório.
+% Para esconder todas as marcas na versão final, troque a linha por:
+% \newcommand{\pendente}[1]{}
+\providecommand{\pendente}[1]{\textcolor{red}{[#1]}}
+
+% Texto provisório em vermelho, sem colchetes (dedicatória, agradecimentos etc.).
+% Para a versão final, troque por: \newcommand{\rascunho}[1]{#1}
+\providecommand{\rascunho}[1]{\textcolor{red}{#1}}

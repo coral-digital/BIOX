@@ -1,0 +1,113 @@
+% =====================================================================
+% Capítulo 2 — Fundamentação teórica
+% =====================================================================
+\chapter{Fundamentação teórica}
+\label{cap:fundamentacao}
+
+\section{Biodiesel e misturas BX}
+\label{sec:biodiesel}
+
+O biodiesel é obtido pela transesterificação de triglicerídeos de óleos vegetais ou gorduras animais com um álcool de cadeia curta, em geral o metanol, o que produz ésteres metílicos de ácidos graxos e glicerol como subproduto \cite{wu2020}. Como a matéria-prima varia, a composição em ácidos graxos também varia, e com ela as propriedades do combustível. \citeonline{giakoumis2018} mostraram que número de cetano, massa específica, viscosidade cinemática e poder calorífico do biodiesel podem ser estimados a partir da composição em ácidos graxos: cadeias saturadas elevam o número de cetano, enquanto o grau de insaturação aumenta a massa específica e reduz o número de cetano.
+
+Em relação ao diesel fóssil, o biodiesel tem maior teor de oxigênio, maior número de cetano, maior massa específica, maior viscosidade e menor poder calorífico \cite{wu2020}. Por isso, ele é usado principalmente em misturas, designadas BX, em que X é a porcentagem volumétrica de biodiesel: o B0 é o diesel puro, e o B100, o biodiesel puro. As propriedades das misturas variam com X de forma previsível, o que permite, em princípio, estimar o teor de biodiesel a partir de uma propriedade medida (\autoref{sec:regras-mistura}).
+
+\section{Autoxidação e estabilidade no armazenamento}
+\label{sec:autoxidacao}
+
+A principal fragilidade do biodiesel é a estabilidade oxidativa. As cadeias insaturadas dos ésteres reagem com o oxigênio dissolvido por um mecanismo radicalar em cadeia \cite{pullen2012,david2023}. Na iniciação, a abstração de um hidrogênio forma um radical alquila R$^\bullet$. As posições mais reativas são as bis-alílicas, grupos metileno situados entre duas ligações duplas, em que a ligação C--H é mais fraca. Na propagação, o radical reage com o oxigênio e forma um radical peroxila, que abstrai hidrogênio de outra molécula e gera um hidroperóxido:
+\begin{align}
+  \mathrm{R}^\bullet + \mathrm{O_2} &\longrightarrow \mathrm{ROO}^\bullet \label{eq:prop1}\\
+  \mathrm{ROO}^\bullet + \mathrm{RH} &\longrightarrow \mathrm{ROOH} + \mathrm{R}^\bullet \label{eq:prop2}
+\end{align}
+Os hidroperóxidos são instáveis e se decompõem em aldeídos, cetonas, álcoois e ácidos carboxílicos de cadeia curta; reações posteriores formam dímeros e polímeros, que aumentam a viscosidade e podem originar depósitos insolúveis \cite{pullen2012,christensen2014}.
+
+Como as posições bis-alílicas dominam a iniciação, a estabilidade depende mais do número dessas posições que do número total de ligações duplas. As taxas relativas de oxidação dos ésteres C18 seguem a ordem linolênico $>$ linoleico $\gg$ oleico \cite{mccormick2007}; em relação ao oleato de metila, o linoleato e o linolenato oxidam cerca de 41 e 98 vezes mais rápido \cite{christensen2014}. Além da composição, a estabilidade depende de antioxidantes naturais, como tocoferóis e carotenoides, ou sintéticos, como TBHQ e BHT, de metais que catalisam a decomposição dos hidroperóxidos, da temperatura, da luz e do acesso ao oxigênio \cite{pullen2012,david2023,mccormick2007}.
+
+A oxidação de ésteres poli-insaturados costuma ser descrita em três fases \cite{christensen2014}. Na primeira, o período de indução, os antioxidantes são consumidos, o oxigênio reage lentamente e a composição do combustível ainda não muda de forma significativa. Na segunda, esgotados os antioxidantes, a formação de hidroperóxidos acelera. Na terceira, a decomposição dos hidroperóxidos supera sua formação, e ácidos e outros produtos secundários se acumulam. As propriedades físicas acompanham essa dinâmica: \citeonline{savi2017} observaram que massa específica, viscosidade e poder calorífico de um biodiesel aquecido a 110 °C sob fluxo de ar praticamente não mudaram até 9~h de ensaio e só se alteraram depois do fim do período de indução.
+
+Em condições de armazenamento, o período de indução pode ser longo. \citeonline{christensen2014} armazenaram biodiesel e misturas a 43 °C, condição em que uma semana equivale a cerca de um mês de armazenamento a 21 °C. Misturas B5 permaneceram estáveis pelo equivalente a três anos, e as B20 só se degradaram quando preparadas com biodiesel rico em ésteres poli-insaturados e com baixa estabilidade inicial. Mesmo na B20 menos estável, a viscosidade subiu apenas de 3,05 para 3,24~mm$^2$/s no período. Os autores recomendam acompanhar o tempo de indução, que indica a perda de estabilidade antes que acidez e insolúveis se alterem.
+
+\section{Propriedades físicas e desempenho no motor}
+\label{sec:propriedades-motor}
+
+Viscosidade, tensão superficial e massa específica controlam a atomização do combustível no injetor e, com isso, a mistura ar--combustível e a combustão \cite{das2018,wu2020}. Uma viscosidade maior amortece as perturbações aerodinâmicas na superfície do jato e retarda sua quebra; uma tensão superficial maior aumenta a coesão do líquido e dificulta a formação de gotas pequenas. \citeonline{das2018} usaram a correlação de Elkotb para estimar o diâmetro médio de Sauter (SMD) do spray:
+\begin{equation}
+  \mathrm{SMD} \propto \Delta P^{-0{,}54}\,\rho_a^{0{,}06}\,\rho_f^{0{,}352}\,\eta^{0{,}385}\,\sigma^{0{,}737},
+  \label{eq:smd}
+\end{equation}
+em que $\Delta P$ é o diferencial de pressão de injeção, $\rho_a$ e $\rho_f$ as massas específicas do ar e do combustível, $\eta$ a viscosidade dinâmica e $\sigma$ a tensão superficial. Gotas maiores evaporam mais devagar, prolongam o atraso de ignição e favorecem combustão incompleta e depósitos \cite{wu2020}.
+
+A viscosidade dos biodieseis é maior que a do diesel e cai de forma exponencial com a temperatura, enquanto a tensão superficial cai de forma linear \cite{das2018}. A 40 °C, \citeonline{das2018} mediram viscosidade dinâmica de 2,39~mPa\,s e tensão superficial de 28,0~mN/m para o diesel, e de 3,68~mPa\,s e 25,4~mN/m para um biodiesel de girassol. Para misturas B20, os autores estimaram SMD e ângulo de cone próximos aos do diesel. A oxidação, ao formar produtos de maior massa molar, tende a elevar a viscosidade \cite{pullen2012}, o que motivou, no projeto deste trabalho, o uso dessas propriedades como possíveis indicadores de envelhecimento.
+
+\section{Técnicas de monitoramento e marcadores esperados}
+\label{sec:tecnicas}
+
+\subsection{Espectroscopia no infravermelho (FTIR)}
+
+No infravermelho médio, os ésteres metílicos apresentam bandas intensas de estiramento C=O em torno de 1745~cm$^{-1}$, de deformação do grupo O--CH$_3$ em torno de 1435~cm$^{-1}$ e de estiramento C--O entre 1150 e 1250~cm$^{-1}$, além das bandas de estiramento C--H entre 2800 e 3000~cm$^{-1}$, comuns ao diesel \cite{guillen1997}. O diesel fóssil praticamente não absorve na região da carbonila, de modo que a área dessa banda acompanha o teor de biodiesel. A oxidação deveria aparecer como crescimento da banda O--H de hidroperóxidos e álcoois entre 3200 e 3600~cm$^{-1}$, surgimento de um ombro de carbonila em frequência mais baixa, por volta de 1715~cm$^{-1}$, associado a ácidos, aldeídos e cetonas, diminuição da banda =C--H \textit{cis} em torno de 3008~cm$^{-1}$ e surgimento de ligações C=C \textit{trans} em torno de 968~cm$^{-1}$ \cite{guillen1997}. \citeonline{savi2017} mostraram que a PCA dos espectros de FTIR separa as amostras ainda no período de indução, antes que as propriedades físicas mudem.
+
+\subsection{Espectroscopia no ultravioleta-visível (UV-Vis)}
+
+Na oxidação, a migração das ligações duplas forma dienos e trienos conjugados, que absorvem em torno de 232 e 268~nm e são indicadores clássicos da fase inicial \cite{pullen2012}. Essas bandas, porém, só podem ser medidas em amostras diluídas, em cubeta de quartzo. Na região visível, entre 400 e 500~nm, o biodiesel absorve principalmente por causa dos carotenoides vindos da matéria-prima, com bandas em torno de 425, 450 e 480~nm. Os carotenoides reagem com radicais e são consumidos no início da oxidação; \citeonline{savi2017} observaram queda da absorbância em 450 e 480~nm já na primeira fase da degradação, embora advirtam que esse sinal depende da matéria-prima.
+
+\subsection{Termogravimetria (TG)}
+
+A TG registra a perda de massa de uma amostra aquecida a taxa constante. Em combustíveis líquidos, a perda de massa até algumas centenas de graus Celsius é dominada pela evaporação: \citeonline{quiroga2017} mostraram que a gasolina, mistura de muitos compostos, perde massa em uma faixa larga de temperatura, enquanto o etanol, substância pura, evapora em uma faixa estreita, e que as misturas exibem etapas intermediárias. A determinação de parâmetros cinéticos, como a energia de ativação por métodos isoconversionais, exige ensaios em pelo menos três taxas de aquecimento \cite{quiroga2017}. Em misturas diesel--biodiesel, espera-se que temperaturas características, como a de 50\% de perda de massa ($T_{50}$), cresçam com o teor de biodiesel, menos volátil que o diesel. A formação de compostos voláteis na oxidação deveria antecipar a perda de massa.
+
+\subsection{Viscosidade e tensão superficial}
+
+Em fluidos newtonianos, a tensão de cisalhamento $\tau$ é proporcional à taxa de cisalhamento $\dot\gamma$, e a viscosidade dinâmica é a inclinação dessa relação:
+\begin{equation}
+  \tau = \eta\,\dot\gamma + \tau_0,
+  \label{eq:newton}
+\end{equation}
+em que o intercepto $\tau_0$ deve ser nulo. A viscosidade aparente lida em um único ponto, $\tau/\dot\gamma = \eta + \tau_0/\dot\gamma$, só coincide com $\eta$ quando $\tau_0 = 0$; um desvio de zero do sinal de torque do instrumento aparece como $\tau_0 \neq 0$ e infla a leitura pontual, tanto mais quanto menor a taxa de cisalhamento. A tensão superficial pode ser medida pelo método do anel de Du Noüy, que registra a força máxima para destacar um anel de platina da interface \cite{das2018}.
+
+\section{Regras de mistura}
+\label{sec:regras-mistura}
+
+Propriedades extensivas ou aditivas, como a absorbância e a área de uma banda, variam linearmente com a fração do componente que absorve, de acordo com a lei de Beer--Lambert. A viscosidade não é aditiva: a regra de Arrhenius, ou de Grunberg--Nissan na sua forma simplificada, prevê que o logaritmo da viscosidade da mistura seja a média ponderada dos logaritmos das viscosidades dos componentes \cite{grunberg1949,das2018}:
+\begin{equation}
+  \ln \eta_m = x_1 \ln \eta_1 + x_2 \ln \eta_2,
+  \label{eq:arrhenius}
+\end{equation}
+em que $x_1$ e $x_2$ são as frações dos componentes. \citeonline{das2018} compararam essa e outras regras para misturas diesel--biodiesel e obtiveram desvios médios de 1 a 10\%, menores para modelos com parâmetros ajustados. Para a tensão superficial, as regras de mistura também são não lineares, e diferenças pequenas entre os componentes tornam a propriedade pouco sensível à composição \cite{das2018}.
+
+\section{Ferramentas estatísticas}
+\label{sec:estatistica}
+
+\subsection{Correlação de Pearson e regressão linear}
+
+O coeficiente de correlação de Pearson mede a força e o sentido da associação linear entre duas variáveis $X$ e $Y$:
+\begin{equation}
+  r = \frac{\sum_{i=1}^{n}(X_i-\bar X)(Y_i-\bar Y)}{\sqrt{\sum_{i=1}^{n}(X_i-\bar X)^2}\,\sqrt{\sum_{i=1}^{n}(Y_i-\bar Y)^2}}.
+  \label{eq:pearson}
+\end{equation}
+O coeficiente varia entre $-1$ e $+1$ e não depende da escala das variáveis: subtrair a média e dividir pelo desvio-padrão, a padronização $z = (x-\bar x)/s$, não altera $r$. A regressão linear simples ajusta $Y = \beta_0 + \beta_1 X$, e o coeficiente de determinação $R^2$ indica a fração da variância de $Y$ explicada pelo ajuste. Uma correlação, por mais forte que seja, indica associação, e não causalidade.
+
+\subsection{Modelo aditivo e mudança mínima detectável}
+
+Quando várias amostras são medidas nas mesmas datas, a variação de uma propriedade pode ser separada em um efeito da amostra, um efeito do dia de medição e um resíduo, por um modelo aditivo de dois fatores (\autoref{sec:tratamento}). O desvio-padrão residual $s$ funciona como o erro-padrão de medida, e a mudança mínima detectável é
+\begin{equation}
+  \mathrm{MDC} = 1{,}96\,\sqrt{2}\,s,
+  \label{eq:mdc-teoria}
+\end{equation}
+a menor diferença entre duas medidas da mesma amostra que se distingue do ruído com 95\% de confiança \cite{weir2005}. O fator $\sqrt 2$ aparece porque a diferença entre duas medidas acumula o erro de ambas.
+
+\subsection{Tendências em séries curtas}
+
+Em séries curtas e sujeitas a valores atípicos, o estimador de Theil--Sen é uma alternativa robusta à regressão por mínimos quadrados: a inclinação é a mediana das inclinações entre todos os pares de pontos \cite{theil1950,sen1968}. O teste de Mann--Kendall verifica a existência de tendência monotônica sem supor linearidade nem normalidade, comparando o sinal das diferenças entre todos os pares de observações \cite{mann1945,kendall1975}.
+
+\subsection{Composição, tempo e o paradoxo de Simpson}
+
+Duas propriedades que dependem do mesmo fator se correlacionam mesmo sem relação direta entre elas. Em misturas BX, viscosidade e tensão superficial aumentam com o teor de biodiesel; medidas de várias misturas juntas exibem, portanto, correlação positiva ainda que, dentro de cada mistura, as duas não variem juntas. A associação observada no conjunto pode ter intensidade e até sinal diferentes da associação dentro de cada grupo, fenômeno conhecido como paradoxo de Simpson \cite{simpson1951}. Para separar os dois níveis, calcula-se a correlação entre os resíduos de cada variável depois de retirar o efeito do grupo (mistura) e, quando necessário, do tempo (semana).
+
+\subsection{Análise de componentes principais e agrupamento}
+
+A PCA transforma um conjunto de variáveis correlacionadas em componentes ortogonais, ordenados pela variância que explicam \cite{jolliffe2016}. Os escores mostram como as amostras se distribuem nesses componentes, e os pesos (\textit{loadings}) indicam quanto cada variável contribui para cada componente. Quando as variáveis têm escalas diferentes, elas são padronizadas antes da análise. O sinal de cada componente é arbitrário: um componente e seu oposto descrevem a mesma direção, o que impede comparar diretamente escores de PCAs ajustadas separadamente. A PCA é uma ferramenta descritiva: ela identifica as direções de maior variação nos dados, mas não diz qual fenômeno físico as produz.
+
+O agrupamento por $K$-médias divide as amostras em $K$ grupos que minimizam a distância de cada amostra ao centro do seu grupo. A qualidade do agrupamento pode ser avaliada pela silhueta média, que varia de $-1$ a $1$; valores abaixo de cerca de 0,25 indicam que não há estrutura de grupos substancial nos dados \cite{rousseeuw1987}.
+
+\subsection{Modelagem estatística de combustíveis}
+
+Métodos estatísticos e de aprendizado de máquina vêm sendo usados para prever propriedades e desempenho de combustíveis a partir de variáveis mais simples de medir. \citeonline{camur2022} compararam regressão e redes neurais para prever a estabilidade oxidativa de biodieseis a partir de viscosidade, massa específica e composição em ácidos graxos. \citeonline{godwin2023} usaram redes neurais e \textit{boosting} para prever parâmetros de combustão e emissões de um motor a etanol, e \citeonline{araujo2025} combinaram métodos isoconversionais e uma rede neural para obter parâmetros cinéticos da combustão em motores. Esses modelos dependem de que as variáveis de entrada variem mais que o seu erro de medição, condição que este trabalho verifica para o envelhecimento natural de misturas BX.
