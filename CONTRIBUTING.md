@@ -32,13 +32,14 @@ Este repositório está configurado para compilar o projeto automaticamente via 
 
 #### Preview Temporário
 
-Sempre que novas alterações na _branch_ `main` forem enviadas para o Github (normalmente via `git push origin main`), o fluxo de rascunho (`.github/workflows/draft.yml`) será disparado.
+O fluxo de rascunho (`.github/workflows/draft.yml`) compila o projeto com [TeXlive](https://github.com/xu-cheng/texlive-action/tree/v3) quando algo em `src/` muda:
 
-Ele fará a compilação do projeto usando [TeXlive](https://github.com/xu-cheng/texlive-action/tree/v3) e anexará o PDF como artefato do fluxo de trabalho. Por padrão, os artefatos ficarão disponíveis por 15 dias.
+- **Pull request aberto ou com push novo:** o PDF vira artefato do fluxo, sem zip, por 15 dias, e o fluxo comenta no PR o link para baixá-lo (`TCC-pr<número>-<commit>.pdf`).
+- **Push na `main` (inclusive o merge de um PR):** o PDF substitui o da pre-release `rascunho`, que fica sempre no mesmo endereço: <https://github.com/hellmrf/BIOX/releases/download/rascunho/TCC-rascunho.pdf>. Em seguida o fluxo posta o link na sala do Google Chat.
 
-Para acompanhar o progresso da compilação ou ver o resultado final, basta verificar a aba [Actions](/actions) do repositório e fazer o _download_ do artefato `latex-preview`.
+O aviso no Google Chat usa o _secret_ `GOOGLE_CHAT_WEBHOOK`, com a URL de um webhook criado na sala (no navegador do computador: nome da sala → **Apps e integrações** → **Webhooks**). Sem o _secret_, o passo é pulado e o resto do fluxo segue normalmente.
 
-![](https://i.imgur.com/Tv3Spfj.png)
+Como o repositório é privado, os links só abrem para quem está logado no GitHub com acesso ao repositório.
 
 #### Versão Permanente
 

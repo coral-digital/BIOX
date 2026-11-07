@@ -1,17 +1,39 @@
 name: Build Draft
 
+# PR: compila e comenta no PR o link do PDF (sem zip).
+# main: compila, atualiza a pre-release "rascunho" (link fixo do PDF mais
+# recente) e avisa no Google Chat, se o secret GOOGLE_CHAT_WEBHOOK existir.
 on:
   push:
     branches:
       - main
     tags-ignore:
       - '**'
+    paths:
+      - 'src/**'
+      - '.github/workflows/draft.yml'
   pull_request:
+    paths:
+      - 'src/**'
+      - '.github/workflows/draft.yml'
+  workflow_dispatch:
+
+# Em PR, um push novo cancela a compilação anterior. Na main, as execuções
+# entram em fila para não disputarem a release "rascunho".
+concurrency:
+  group: draft-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build_draft:
     name: Compilar Rascunho
     runs-on: ubuntu-latest
+    permissions:
+      contents: write        # recriar a release "rascunho"
+      pull-requests: write   # comentar a prévia no PR
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - name: Checkout do repositório
         uses: actions/checkout@v7
@@ -23,12 +45,79 @@ jobs:
           run: |
             cd src && arara --verbose main.tex
 
-      - name: Renomear Artefato
-        run: mv src/main.pdf preview.pdf
+      - name: Nomear PDF
+        id: pdf
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          curto="${HEAD_SHA::7}"
+          if [ -n "$PR" ]; then
+            nome="TCC-pr${PR}-${curto}.pdf"
+          else
+            nome="TCC-rascunho.pdf"
+          fi
+          mv src/main.pdf "$nome"
+          echo "nome=$nome" >> "$GITHUB_OUTPUT"
+          echo "curto=$curto" >> "$GITHUB_OUTPUT"
 
+      # archive: false sobe o PDF como está, sem zip; o nome do artefato é o do arquivo.
       - name: Disponibilizar PDF como Artefato
+        id: artefato
         uses: actions/upload-artifact@v7
         with:
-          name: latex-preview
-          path: preview.pdf
+          path: ${{ steps.pdf.outputs.nome }}
+          archive: false
           retention-days: 15
+
+      # PR de fork recebe token só de leitura e não consegue comentar.
+      - name: Comentar prévia no PR
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          NOME: ${{ steps.pdf.outputs.nome }}
+          CURTO: ${{ steps.pdf.outputs.curto }}
+          URL: ${{ steps.artefato.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh pr comment "$PR" --body "📄 **Prévia do PDF** (commit \`$CURTO\`): [$NOME]($URL)
+
+          Disponível por 15 dias · [log da compilação]($RUN_URL)"
+
+      # Eventos criados pelo GITHUB_TOKEN não disparam outros workflows,
+      # então o release.yml não roda aqui. Pre-release não muda releases/latest.
+      - name: Atualizar release "rascunho"
+        if: github.ref == 'refs/heads/main'
+        env:
+          NOME: ${{ steps.pdf.outputs.nome }}
+          CURTO: ${{ steps.pdf.outputs.curto }}
+        run: |
+          gh release delete rascunho --cleanup-tag --yes || true
+          gh release create rascunho "$NOME" \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Rascunho ($CURTO)" \
+            --notes "PDF mais recente da main, gerado automaticamente a cada push (commit $GITHUB_SHA)."
+
+      - name: Avisar no Google Chat
+        if: github.ref == 'refs/heads/main'
+        env:
+          WEBHOOK: ${{ secrets.GOOGLE_CHAT_WEBHOOK }}
+          MENSAGEM: ${{ github.event.head_commit.message }}
+          NOME: ${{ steps.pdf.outputs.nome }}
+          CURTO: ${{ steps.pdf.outputs.curto }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "::notice::Secret GOOGLE_CHAT_WEBHOOK não configurado; aviso no Google Chat pulado."
+            exit 0
+          fi
+          # Num merge, o título do PR descreve melhor a mudança que "Merge pull request #N".
+          titulo=$(gh api "repos/$GH_REPO/commits/$GITHUB_SHA/pulls" --jq '.[0].title // empty' 2>/dev/null || true)
+          [ -n "$titulo" ] || titulo=$(printf '%s\n' "$MENSAGEM" | head -n 1)
+          [ -n "$titulo" ] || titulo="atualização manual"
+          link="$GITHUB_SERVER_URL/$GH_REPO/releases/download/rascunho/$NOME"
+          texto=$(printf '📄 *Nova versão do TCC* — %s\n<%s|Abrir o PDF> (commit %s)' "$titulo" "$link" "$CURTO")
+          jq -n --arg texto "$texto" '{text: $texto}' \
+            | curl -fsS -X POST \
+                -H 'Content-Type: application/json; charset=UTF-8' \
+                --data @- "$WEBHOOK" > /dev/null
