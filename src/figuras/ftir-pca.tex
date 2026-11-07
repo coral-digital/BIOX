@@ -1,5 +1,5 @@
 % Espectros médios de FTIR-ATR por mistura e PCA dos 98 espectros.
-% Dados: \dadosfig/ftir-pca_espectros.csv, ftir-pca_escores.csv, ftir-pca_pesos.csv; variância dos PCs em \dadosfig/valores.tex.
+% Dados: \dadosfig/ftir-pca_espectros.csv, ftir-pca_escores.csv, ftir-pca_rotulos.csv ((b): nome da mistura sobre o grupo), ftir-pca_pesos.csv; variância dos PCs em \dadosfig/valores.tex.
 \begin{tikzpicture}
     \def\w{6.14cm}\def\sx{1.75cm}
     \begin{axis}[
@@ -16,11 +16,11 @@
             \addplot[color=bx#1, line width=0.6pt] table[x=nu, y=#1]{\dadosfig/ftir-pca_espectros.csv};
             \addlegendentry{#1}
         }
-        \node[bx anotacao, anchor=south] at (axis cs:2924,0.295) {C--H};
-        \node[bx anotacao, anchor=south] at (axis cs:1742,0.300) {C=O éster};
-        \node[bx anotacao, anchor=south] at (axis cs:1436,0.125) {O--CH$_3$};
-        \node[bx anotacao, anchor=south] at (axis cs:1170,0.180) {C--O éster};
-        \node[bx anotacao, anchor=south] at (axis cs:722,0.105) {(CH$_2$)$_n$};
+        \node[bx anotacao, anchor=south] at (axis cs:2924,0.295) {\ce{C-H}};
+        \node[bx anotacao, anchor=south] at (axis cs:1742,0.300) {\ce{C=O} éster};
+        \node[bx anotacao, anchor=south] at (axis cs:1436,0.125) {\ce{O-CH3}};
+        \node[bx anotacao, anchor=south] at (axis cs:1170,0.180) {\ce{C-O} éster};
+        \node[bx anotacao, anchor=south] at (axis cs:722,0.105) {\ce{(CH2)_{$n$}}};
     \end{axis}
     \begin{axis}[
         bx, title={(b)},
@@ -28,8 +28,10 @@
         xlabel={PC1 (\bxval{ftir-pca/pc1}\%)}, ylabel={PC2 (\bxval{ftir-pca/pc2}\%)},
     ]
         \pgfplotsinvokeforeach{B0,B10,B20,B30,B40,B50,B100}{
-            \addplot[bx pontos, mark size=1.4pt, color=bx#1, filtro={mistura}{#1}] table[x=pc1, y=pc2]{\dadosfig/ftir-pca_escores.csv};
+            \addplot[bx pontos, mark size=1.4pt, bx mistura=#1, filtro={mistura}{#1}] table[x=pc1, y=pc2]{\dadosfig/ftir-pca_escores.csv};
         }
+        \addplot[only marks, mark=none, nodes near coords, point meta=explicit symbolic,
+            every node near coord/.style={bx anotacao, anchor=south, yshift=1pt}] table[x=pc1, y=pc2, meta=mistura]{\dadosfig/ftir-pca_rotulos.csv};
     \end{axis}
     \begin{axis}[
         bx, title={(c)},
@@ -40,7 +42,7 @@
     ]
         \addplot[color=bxazul, line width=0.6pt] table[x=nu, y=pc1]{\dadosfig/ftir-pca_pesos.csv};
         \addlegendentry{PC1}
-        \addplot[color=bxlaranja, line width=0.6pt] table[x=nu, y=pc2]{\dadosfig/ftir-pca_pesos.csv};
+        \addplot[color=bxlaranja, line width=0.6pt, dash pattern=on 2.2pt off 1.2pt] table[x=nu, y=pc2]{\dadosfig/ftir-pca_pesos.csv};
         \addlegendentry{PC2}
     \end{axis}
 \end{tikzpicture}

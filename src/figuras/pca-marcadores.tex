@@ -10,7 +10,7 @@
         legend columns=3, legend pos=north west, legend style={column sep=4pt},
     ]
         \pgfplotsinvokeforeach{B10,B20,B30,B40,B50,B100}{
-            \addplot[bx linha, color=bx#1, filtro={mistura}{#1}] table[x=semana, y=pc1]{\dadosfig/pca-marcadores_escores.csv};
+            \addplot[bx linha, bx mistura=#1, filtro={mistura}{#1}] table[x=semana, y=pc1]{\dadosfig/pca-marcadores_escores.csv};
             \addlegendentry{#1}
         }
     \end{axis}

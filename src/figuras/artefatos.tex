@@ -9,11 +9,11 @@
     % linha tracejada vertical na data do evento #1, da base ao topo do eixo
     \newcommand{\eventov}[1]{\draw[bx evento] ({axis cs:\bxval{evento/#1},0}|-{rel axis cs:0,0}) -- ({axis cs:\bxval{evento/#1},0}|-{rel axis cs:0,1});}
     % (a)
-    \begin{axis}[artefatos, title={(a) Viscosímetro: \textit{offset} de torque}, ylabel={Intercepto $\tau_0$ (D\,cm$^{-2}$)},
+    \begin{axis}[artefatos, title={(a) Viscosímetro: \textit{offset} de torque}, ylabel={Intercepto $\tau_0$ (\unit{\Dcm})},
         bx zero y, legend columns=2, legend pos=north west, legend style={column sep=4pt}]
         \eventov{visc}
         \pgfplotsinvokeforeach{B0,B10,B20,B30,B40,B50,B100}{
-            \addplot[bx linha, color=bx#1, filtro={mistura}{#1}] table[x=data, y=eta_int]{\dadosfig/artefatos_tau0.csv};
+            \addplot[bx linha, bx mistura=#1, filtro={mistura}{#1}] table[x=data, y=eta_int]{\dadosfig/artefatos_tau0.csv};
             \addlegendentry{#1}
         }
     \end{axis}
@@ -27,7 +27,7 @@
         ymin=18, ymax=29.5, ytick={20,22,...,28}, clip=false]
         \eventov{ts}
         \pgfplotsinvokeforeach{B0,B100}{
-            \addplot[bx linha, color=bx#1, filtro={mistura}{#1}] table[x=data, y=ts]{\dadosfig/artefatos_ts.csv};
+            \addplot[bx linha, bx mistura=#1, filtro={mistura}{#1}] table[x=data, y=ts]{\dadosfig/artefatos_ts.csv};
         }
         \addplot[only marks, mark=none, nodes near coords, point meta=explicit symbolic, filtro={mistura}{B0},
             every node near coord/.style={bx anotacao, text=bxB0, anchor=north, yshift=-1pt}] table[x=data, y=ts, meta=mistura]{\dadosfig/artefatos_ts_rotulos.csv};
@@ -44,7 +44,7 @@
         extra y ticks={1}, extra y tick labels={}, extra y tick style={major grid style={bx referencia}, tick style={draw=none}}]
         \eventov{uv}
         \pgfplotsinvokeforeach{B10,B20,B30,B40,B50,B100}{
-            \addplot[bx linha, color=bx#1, filtro={mistura}{#1}] table[x=data, y=r]{\dadosfig/artefatos_a450.csv};
+            \addplot[bx linha, bx mistura=#1, filtro={mistura}{#1}] table[x=data, y=r]{\dadosfig/artefatos_a450.csv};
         }
     \end{axis}
     % (d)

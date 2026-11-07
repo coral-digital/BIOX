@@ -6,7 +6,7 @@
         \fill[bxfaixa] (axis cs:2026-07-20,-1) rectangle (axis cs:2026-10-28,1);
         \draw[bx referencia] (axis cs:2026-07-20,0) -- (axis cs:2026-10-28,0);
         \pgfplotsinvokeforeach{#2}{
-            \addplot[bx linha, color=bx##1, filtro={painel}{#1}, filtro={mistura}{##1}] table[x=data, y=z]{\dadosfig/mdc_series.csv};
+            \addplot[bx linha, bx mistura=##1, filtro={painel}{#1}, filtro={mistura}{##1}] table[x=data, y=z]{\dadosfig/mdc_series.csv};
         }
     }
     \begin{groupplot}[
@@ -14,7 +14,7 @@
         group style={group size=3 by 2, horizontal sep=0.35cm, vertical sep=1.0cm,
             xticklabels at=edge bottom, yticklabels at=edge left},
         width=4.55cm, height=2.9cm,
-        xmin=2026-07-20, xmax=2026-10-28, ymin=-3.2, ymax=3.2, ytick={-3,...,3},
+        xmin=2026-07-20, xmax=2026-10-28, ymin=-2, ymax=2, ytick={-2,...,2},
     ]
         \nextgroupplot[title={(a) Viscosidade}, ylabel={Desvio do início (MDC)},
             legend entries={B0, B50, B100}, legend columns=3,
@@ -22,9 +22,9 @@
         \painel{a}{B0,B50,B100}
         \nextgroupplot[title={(b) Tensão superficial}]
         \painel{b}{B0,B50,B100}
-        \nextgroupplot[title={(c) FTIR: área C=O}]
+        \nextgroupplot[title={(c) FTIR: área \ce{C=O}}]
         \painel{c}{B0,B50,B100}
-        \nextgroupplot[title={(d) FTIR: ombro C=O}, ylabel={Desvio do início (MDC)}]
+        \nextgroupplot[title={(d) FTIR: ombro \ce{C=O}}, ylabel={Desvio do início (MDC)}]
         \painel{d}{B50,B100}
         \nextgroupplot[title={(e) UV-Vis: A$_{450}$/A$_{400}$}]
         \painel{e}{B50,B100}

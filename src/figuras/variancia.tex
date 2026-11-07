@@ -14,8 +14,8 @@
         {Viscosidade -- ponto a \qty{330}{\psec},\\até 17/09},
         {Viscosidade newtoniana\\(inclinação $\tau \times \dot{\gamma}$), até 17/09},
         {Tensão superficial\\(sem falhas grosseiras)},
-        {FTIR -- área C=O (ATR)},
-        {FTIR -- ombro C=O\\($A_{1715}/A_{1742}$)},
+        {FTIR -- área \ce{C=O} (ATR)},
+        {FTIR -- ombro \ce{C=O}\\($A_{1715}/A_{1742}$)},
         {UV-Vis -- $A_{450}$},
         {UV-Vis -- $A_{450}/A_{400}$},
         {TG -- $T_{50}$, sem corridas\\deslocadas},
@@ -31,7 +31,7 @@
 ]
     \addplot[fill=bxazul] table[x=comp, y=chave]{\dadosfig/variancia.csv};
     \addlegendentry{Composição (mistura)}
-    \addplot[fill=bxlaranja] table[x=dia, y=chave]{\dadosfig/variancia.csv};
+    \addplot[fill=bxlaranja, bx hachura] table[x=dia, y=chave]{\dadosfig/variancia.csv};
     \addlegendentry{Dia de medição (semana)}
     % No fim de cada barra (x = 100), a amplitude das médias das misturas em MDC
     \addplot[fill=bxresiduo, point meta=explicit, nodes near coords bar offset=1,

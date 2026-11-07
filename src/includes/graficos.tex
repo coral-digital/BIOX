@@ -9,7 +9,7 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usepgfplotslibrary{groupplots, dateplot}
-\usetikzlibrary{babel, calc}
+\usetikzlibrary{babel, calc, patterns}
 
 % Pasta dos dados das figuras e valores calculados pelo pipeline (\bxval{F2/eta/r2} etc.)
 \newcommand{\dadosfig}{figuras/dados}
@@ -87,6 +87,21 @@
     bx rotulos/.style={only marks, mark=none, nodes near coords, point meta=explicit symbolic,
         every node near coord/.style={bx anotacao, anchor=west, xshift=2pt}},
     bx guias/.style={draw=bxcinza, line width=0.3pt, mark=none, forget plot},
+    % Identidade de cada mistura legível também em preto e branco: além da cor (rampa de azul), um marcador próprio
+    % (vazado de B0 a B30, cheio de B40 a B100) e, nas linhas de B0, B50 e B100, um padrão de traço. Uso:
+    % \addplot[bx linha, bx mistura=B50] ou \addplot[bx pontos, bx mistura=B50]. Os marcadores ficam sempre contínuos.
+    bx mistura/.style={color=bx#1, /pgfplots/bx marca #1, /pgfplots/bx traco #1},
+    bx vazado/.style={mark=#1, mark options={solid, fill=white, line width=0.5pt}},
+    bx cheio/.style={mark=#1, mark options={solid, draw=white, line width=0.25pt}},
+    bx marca B0/.style={bx vazado=o},        bx traco B0/.style={dash pattern=on 0.9pt off 1.3pt},
+    bx marca B10/.style={bx vazado=square},  bx traco B10/.style={solid},
+    bx marca B20/.style={bx vazado=triangle},bx traco B20/.style={solid},
+    bx marca B30/.style={bx vazado=diamond}, bx traco B30/.style={solid},
+    bx marca B40/.style={bx cheio=square*},  bx traco B40/.style={solid},
+    bx marca B50/.style={bx cheio=triangle*},bx traco B50/.style={dash pattern=on 3pt off 1.5pt},
+    bx marca B100/.style={bx cheio=*},       bx traco B100/.style={solid},
+    % Hachura branca sobre uma área preenchida, para distinguir duas séries de barras também em preto e branco
+    bx hachura/.style={postaction={pattern=north east lines, pattern color=white}},
     % Mantém só as linhas da tabela em que a coluna #1 vale #2 (combinável: filtro por painel e por mistura)
     filtro/.style 2 args={
         x filter/.append code={

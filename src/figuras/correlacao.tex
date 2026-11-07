@@ -11,7 +11,7 @@
         \node[bx anotacao, anchor=north west] at (rel axis cs:0.03,0.97) {$r = \bxval{correlacao/r}$ ($n = \bxval{correlacao/n}$)};
         \addplot[bx ajuste, forget plot] table[x=eta, y=ts]{\dadosfig/correlacao_reta.csv};
         \pgfplotsinvokeforeach{B0,B10,B20,B30,B40,B50,B100}{
-            \addplot[bx pontos, color=bx#1, filtro={mistura}{#1}] table[x=eta, y=ts]{\dadosfig/correlacao_pontos.csv};
+            \addplot[bx pontos, mark size=1.9pt, bx mistura=#1, filtro={mistura}{#1}] table[x=eta, y=ts]{\dadosfig/correlacao_pontos.csv};
             \addlegendentry{#1}
         }
     \end{axis}
@@ -24,7 +24,7 @@
     ]
         \node[bx anotacao, anchor=north west, fill=white] at (rel axis cs:0.03,0.97) {$r = \bxval{correlacao/rres}$ ($p = \bxval{correlacao/pres}$)};
         \pgfplotsinvokeforeach{B0,B10,B20,B30,B40,B50,B100}{
-            \addplot[bx pontos, color=bx#1, filtro={mistura}{#1}] table[x=eta_res, y=ts_res]{\dadosfig/correlacao_pontos.csv};
+            \addplot[bx pontos, mark size=1.9pt, bx mistura=#1, filtro={mistura}{#1}] table[x=eta_res, y=ts_res]{\dadosfig/correlacao_pontos.csv};
         }
     \end{axis}
     \begin{axis}[
@@ -36,9 +36,9 @@
         ylabel={$r$ de Pearson},
         symbolic x coords={eta-ts, eta-co, eta-a450, eta-t50, ts-co, ts-a450, ts-t50, co-a450, co-t50, a450-t50},
         xtick=data, xmajorgrids=false,
-        xticklabels={{Visc.\\$\times$ tensão}, {Visc.\\$\times$ C=O}, {Visc.\\$\times$ $A_{450}$}, {Visc.\\$\times$ $T_{50}$},
-            {Tensão\\$\times$ C=O}, {Tensão\\$\times$ $A_{450}$}, {Tensão\\$\times$ $T_{50}$}, {C=O\\$\times$ $A_{450}$},
-            {C=O\\$\times$ $T_{50}$}, {$A_{450}$\\$\times$ $T_{50}$}},
+        xticklabels={{Visc.\\$\times$ tensão}, {Visc.\\$\times$ \ce{C=O}}, {Visc.\\$\times$ $A_{450}$}, {Visc.\\$\times$ $T_{50}$},
+            {Tensão\\$\times$ \ce{C=O}}, {Tensão\\$\times$ $A_{450}$}, {Tensão\\$\times$ $T_{50}$}, {\ce{C=O}\\$\times$ $A_{450}$},
+            {\ce{C=O}\\$\times$ $T_{50}$}, {$A_{450}$\\$\times$ $T_{50}$}},
         xticklabel style={align=center, font=\scriptsize, color=black},
         bx zero y,
         legend columns=2, area legend, legend style={at={(0.5,-0.42)}, anchor=north, column sep=10pt},
@@ -48,7 +48,7 @@
             rectangle ({rel axis cs:1,0}|-{axis cs:eta-ts,\bxval{correlacao/rcrit-num}});
         \addplot[fill=bxazul, draw=none] table[x=par, y=r]{\dadosfig/correlacao_pares.csv};
         \addlegendentry{todas as medidas juntas}
-        \addplot[fill=bxlaranja, draw=none] table[x=par, y=r_res]{\dadosfig/correlacao_pares.csv};
+        \addplot[fill=bxlaranja, draw=none, bx hachura] table[x=par, y=r_res]{\dadosfig/correlacao_pares.csv};
         \addlegendentry{resíduos (sem mistura e semana)}
     \end{axis}
 \end{tikzpicture}
