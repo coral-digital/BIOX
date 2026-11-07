@@ -4,19 +4,19 @@
 \caption{Desempenho de cada técnica: desvio-padrão residual entre semanas ($s$), mudança mínima detectável (MDC), sensibilidade ao teor ($b$) e menor diferença de teor distinguível}
 \label{tab:desempenho}
 \small
-\begin{tabular}{p{4.4cm}ccccc}
+\begin{tblr}{width=\linewidth, colspec={X[l] Q[c, si={table-format=1.4}] Q[c, si={table-format=2.4}] Q[c, si={table-format=1.4}] Q[c, si={table-format=2.1}] Q[c, si={table-format=2.1}]}, row{1}={guard, halign=c, valign=m}, cell{1}{1}={halign=l}}
 \toprule
-Técnica e variável & $s$ & MDC & $b$ (por p.p.) & \makecell{Menor diferença\\de teor (p.p.)} & \makecell{Amplitude\\em MDC} \\
+Técnica e variável & $s$ & MDC & {$b$\\(por p.p.)} & {Menor diferença\\de teor (p.p.)} & {Amplitude\\em MDC} \\
 \midrule
 Viscosidade newtoniana, até 17/09 (cP) & 0,047 & 0,132 & 0,0103 & 13 & 8,1 \\
-Tensão superficial (mN/m) & 0,94 & 2,60 & 0,019 & $>$100 & 0,8 \\
-FTIR, área C=O (ATR) & 0,084 & 0,232 & 0,064 & 3,6 & 28,2 \\
-FTIR, ombro C=O ($A_{1715}/A_{1742}$) & 0,0025 & 0,0070 & --- & --- & 6,1 \\
+Tensão superficial (mN/m) & 0,57 & 1,59 & 0,023 & 70 & 1,8 \\
+FTIR, área \ce{C=O} (ATR) & 0,084 & 0,232 & 0,064 & 3,6 & 28,2 \\
+FTIR, ombro \ce{C=O} ($A_{1715}/A_{1742}$) & 0,0025 & 0,0070 & {{{---}}} & {{{---}}} & 6,1 \\
 UV-Vis, $A_{450}$ & 0,029 & 0,082 & 0,015 & 5,5 & 18,2 \\
-UV-Vis, $A_{450}/A_{400}$ & 0,0084 & 0,0233 & --- & --- & 35,1 \\
-TG, $T_{50}$ sem corridas deslocadas (\textdegree C) & 7,5 & 20,8 & 0,71 & 29 & 3,5 \\
+UV-Vis, $A_{450}/A_{400}$ & 0,0084 & 0,0233 & {{{---}}} & {{{---}}} & 35,1 \\
+TG, $T_{50}$ sem corridas deslocadas (\unit{\degreeCelsius}) & 7,5 & 20,8 & 0,71 & 29 & 3,5 \\
 \bottomrule
-\end{tabular}
-\legend{As razões $A_{1715}/A_{1742}$ e $A_{450}/A_{400}$ medem a forma das bandas e não são usadas para quantificar o teor. Amplitude: diferença entre as médias de B0 e B100 dividida pela MDC.}
-\fonte{Elaboração própria.}
+\end{tblr}
+\legend{As razões $A_{1715}/A_{1742}$ e $A_{450}/A_{400}$ medem a forma das bandas e não são usadas para quantificar o teor. Amplitude: diferença entre a maior e a menor média das misturas, dividida pela MDC.}
+\fontebx
 \end{table}

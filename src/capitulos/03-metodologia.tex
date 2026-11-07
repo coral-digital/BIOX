@@ -15,15 +15,15 @@ Foram usados diesel fóssil sem biodiesel (B0) e biodiesel metílico comercial (
 \section{Cronograma de medições}
 \label{sec:cronograma}
 
-As medições se estenderam de 07/07 a 23/10/2026. A \autoref{fig:linha-tempo} mostra as datas de cada técnica e as mudanças de funcionamento dos instrumentos identificadas durante a análise dos dados, discutidas na \autoref{sec:artefatos}. Como as técnicas não foram medidas sempre no mesmo dia, cada medida foi atribuída a uma semana de calendário, contada a partir de 20/07/2026 (semana 0), pela divisão do número de dias desde essa data por sete, arredondada ao inteiro mais próximo. Com isso, o período de análise compreende 13 semanas, de 20/07 a 23/10/2026. A \autoref{tab:inventario} resume as condições e o número de medidas de cada técnica.
+As medições se estenderam de 07/07 a 23/10/2026. A \autoref{fig:linha-tempo} mostra as datas de cada técnica e as mudanças de funcionamento dos instrumentos identificadas durante a análise dos dados, discutidas na \autoref{sec:artefatos}. Como as técnicas não foram medidas sempre no mesmo dia, cada medida foi atribuída a uma semana de calendário, contada a partir de 20/07/2026 (semana 0), pela parte inteira da divisão do número de dias desde essa data por sete, isto é, pela semana de calendário, de segunda a domingo. Com isso, o período de análise compreende 13 semanas, de 20/07 a 23/10/2026. A \autoref{tab:inventario} resume as condições e o número de medidas de cada técnica.
 
 \begin{figure}[htbp]
   \centering
   \caption{Datas de medição de cada técnica e mudanças no funcionamento dos instrumentos}
   \label{fig:linha-tempo}
   \input{figuras/linha-tempo}
-  \legend{Cada ponto é uma data de medição. Linhas tracejadas: (1) início das curvas de TG deslocadas, em 13/08; (2) degrau na absorbância de todos os poços da microplaca, em 04/09; (3) mudança da resolução do FTIR de 2 para 4~cm$^{-1}$, em 23/09; (4) início do offset de torque no viscosímetro, em 25/09; (5) temperatura do tensiômetro registrada como 40,00~°C fixos, a partir de 29/09.}
-  \fonte{Elaboração própria.}
+  \legend{Cada ponto é uma data de medição. Linhas tracejadas: (1) início das curvas de TG deslocadas, em 13/08; (2) degrau na absorbância de todos os poços da microplaca, em 04/09; (3) mudança da resolução do FTIR de 2 para \qty{4}{\cmi}, em 23/09; (4) início do \textit{offset} de torque no viscosímetro, em 25/09; (5) temperatura do tensiômetro registrada como \qty{40,00}{\degreeCelsius} fixos, a partir de 29/09.}
+  \fontebx
 \end{figure}
 
 \begin{table}[htbp]
@@ -31,19 +31,19 @@ As medições se estenderam de 07/07 a 23/10/2026. A \autoref{fig:linha-tempo} m
   \caption{Técnicas, condições de medição, número de medidas e marcadores extraídos}
   \label{tab:inventario}
   \small
-  \begin{tabular}{p{2.3cm}p{4.2cm}cp{4.8cm}}
+  \begin{tblr}{width=\linewidth, colspec={X[2.3,l] X[4.2,l] Q[c] X[4.8,l]}, rowsep=2pt}
     \toprule
     Técnica & Equipamento e condições & Medidas & Marcadores \\
     \midrule
-    Viscosidade & Reômetro Brookfield DV-III Ultra com banho TC-550; curva de fluxo a 40~°C & 92 & Viscosidade newtoniana (inclinação de $\tau \times \dot\gamma$); intercepto $\tau_0$ \\
-    Tensão superficial & Tensiômetro DataPhysics DCAT-11ED; anel de Du Noüy, 40~°C & 92 & Média das leituras de destacamento \\
-    FTIR & Anton Paar Lyza 7000; ATR de diamante (4000 a 400~cm$^{-1}$) e HATR de ZnSe (4000 a 600~cm$^{-1}$); 48 varreduras & 194 & Área C=O; razões $A_{1715}/A_{1742}$ e =C--H \textit{cis}/C--H; banda O--H; espectro completo para PCA \\
-    UV-Vis & Leitora de microplacas Thermo Scientific Multiskan GO; amostra pura, 150~$\mu$L por poço; 310 a 600~nm & 84 & $A_{450}$ descontado o branco; razão $A_{450}/A_{400}$ \\
-    TG & Shimadzu DTG-60H; oxigênio, 50~mL/min; 10~°C/min; cadinho de alumina com tampa & 85 & $T_{10}$, $T_{50}$, $T_{90}$; resíduo a 400 °C \\
+    Viscosidade & Reômetro Brookfield DV-III Ultra com banho TC-550; curva de fluxo a \qty{40}{\degreeCelsius} & 92 & Viscosidade newtoniana (inclinação de $\tau \times \dot\gamma$); intercepto $\tau_0$ \\
+    Tensão superficial & Tensiômetro DataPhysics DCAT-11ED; anel de Du Noüy, \qty{40}{\degreeCelsius} & 92 & Média das leituras de destacamento \\
+    FTIR & Anton Paar Lyza 7000; ATR de diamante (\qtyrange{4000}{400}{\cmi}) e HATR de ZnSe (\qtyrange{4000}{600}{\cmi}); 48 varreduras & 194 & Área \ce{C=O}; razões $A_{1715}/A_{1742}$ e \ce{=C-H} \textit{cis}/\ce{C-H}; banda \ce{O-H}; espectro completo para PCA \\
+    UV-Vis & Leitora de microplacas Thermo Scientific Multiskan GO; amostra pura, \qty{150}{\micro\litre} por poço; \qtyrange{310}{600}{\nano\metre} & 84 & $A_{450}$ descontado o branco; razão $A_{450}/A_{400}$ \\
+    TG & Shimadzu DTG-60H; oxigênio, \qty{50}{\milli\litre\per\minute}; \qty{10}{\degreeCelsius\per\minute}; cadinho de alumina com tampa & 85 & $T_{10}$, $T_{50}$, $T_{90}$; resíduo a \qty{400}{\degreeCelsius} \\
     \bottomrule
-  \end{tabular}
+  \end{tblr}
   \legend{Medidas: número de corridas ou espectros das sete misturas, incluindo os excluídos pelo controle de qualidade.}
-  \fonte{Elaboração própria.}
+  \fontebx
 \end{table}
 
 \section{Procedimentos de medição}
@@ -51,23 +51,23 @@ As medições se estenderam de 07/07 a 23/10/2026. A \autoref{fig:linha-tempo} m
 
 \subsection{Viscosidade}
 
-A viscosidade foi medida em reômetro Brookfield DV-III Ultra, acoplado a banho termostatizado Brookfield TC-550, com registro da curva de fluxo, isto é, da tensão de cisalhamento $\tau$ em função da taxa de cisalhamento $\dot\gamma$, pelo programa Rheocalc. A viscosidade newtoniana foi obtida como a inclinação da reta $\tau \times \dot\gamma$ (\autoref{eq:newton}), usando apenas os pontos com torque igual ou superior a 10\% do fundo de escala. Também foram registrados o intercepto $\tau_0$, o coeficiente de determinação da reta e a leitura pontual a 330~s$^{-1}$, que era o valor usado na planilha original do laboratório. As medidas foram feitas a 40 °C, mantidos por banho termostático. A temperatura era conferida com a sonda do equipamento antes de cada análise; durante a corrida, a sonda fica fora da amostra, por limitação do próprio equipamento, e registra a temperatura ambiente. Por isso, as temperaturas gravadas nos arquivos, de 22 a 30 °C, não foram usadas. Os valores obtidos são compatíveis com viscosidades de diesel e biodiesel a 40 °C \cite{das2018}.
+A viscosidade foi medida em reômetro Brookfield DV-III Ultra, acoplado a banho termostatizado Brookfield TC-550, com registro da curva de fluxo, isto é, da tensão de cisalhamento $\tau$ em função da taxa de cisalhamento $\dot\gamma$, pelo programa Rheocalc. A viscosidade newtoniana foi obtida como a inclinação da reta $\tau \times \dot\gamma$ (\autoref{eq:newton}), usando apenas os pontos com torque igual ou superior a \qty{10}{\percent} do fundo de escala. Também foram registrados o intercepto $\tau_0$, o coeficiente de determinação da reta e a leitura pontual a \qty{330}{\psec}, que era o valor usado na planilha original do laboratório. As medidas foram feitas a \qty{40}{\degreeCelsius}, mantidos por banho termostático. A temperatura era conferida com a sonda do equipamento antes de cada análise; durante a corrida, a sonda fica fora da amostra, por limitação do próprio equipamento, e registra a temperatura ambiente. Por isso, as temperaturas gravadas nos arquivos, de \qtyrange{22}{30}{\degreeCelsius}, não foram usadas. Os valores obtidos são compatíveis com viscosidades de diesel e biodiesel a \qty{40}{\degreeCelsius} \cite{das2018}.
 
 \subsection{Tensão superficial}
 
-A tensão superficial foi medida em tensiômetro DataPhysics DCAT-11ED, pelo método do anel de Du Noüy, com anel de platina-irídio, conforme a norma ASTM D971, a 40 °C. Cada medida corresponde à média de 20 leituras de uma corrida. Corridas com valores fisicamente impossíveis para hidrocarbonetos e ésteres, acima de 100~mN/m, foram tratadas como falhas grosseiras.
+A tensão superficial foi medida em tensiômetro DataPhysics DCAT-11ED, pelo método do anel de Du Noüy, com anel de platina-irídio, conforme a norma ASTM D971, a \qty{40}{\degreeCelsius}. Cada medida corresponde à média de 20 leituras de uma corrida. Corridas com valores fisicamente impossíveis para hidrocarbonetos e ésteres, acima de \qty{100}{\milli\newton\per\metre}, foram tratadas como falhas grosseiras.
 
 \subsection{Espectroscopia no infravermelho}
 
-Os espectros foram obtidos em dois acessórios de refletância total atenuada: ATR com cristal de diamante (módulo IRIS) e HATR (\textit{horizontal} ATR) com cuba de seleneto de zinco, no espectrômetro Anton Paar Lyza 7000 (\textit{software} versão 1.6.1). Cada espectro resulta de 48 varreduras, com apodização triangular, e cobre de 4000 a 400~cm$^{-1}$ no ATR e de 4000 a 600~cm$^{-1}$ no HATR. O espectro de referência (\textit{background}) era registrado antes das amostras e tinha validade de duas horas. A resolução foi de 2~cm$^{-1}$ até 23/09/2026 e de 4~cm$^{-1}$ a partir dessa data, por um engano do operador; os espectros a 2~cm$^{-1}$ foram suavizados para equivaler aos de 4~cm$^{-1}$ antes do cálculo dos índices.
+Os espectros foram obtidos em dois acessórios de refletância total atenuada: ATR com cristal de diamante (módulo IRIS) e HATR (\textit{horizontal} ATR) com cuba de seleneto de zinco, no espectrômetro Anton Paar Lyza 7000 (\textit{software} versão 1.6.1). Cada espectro resulta de 48 varreduras, com apodização triangular, e cobre de \qtyrange{4000}{400}{\cmi} no ATR e de \qtyrange{4000}{600}{\cmi} no HATR. O espectro de referência (\textit{background}) era registrado antes das amostras e tinha validade de duas horas. A resolução foi de \qty{2}{\cmi} até 23/09/2026 e de \qty{4}{\cmi} a partir dessa data, por um engano do operador; os espectros a \qty{2}{\cmi} foram suavizados para equivaler aos de \qty{4}{\cmi} antes do cálculo dos índices.
 
 \subsection{Espectroscopia no ultravioleta-visível}
 
-Os espectros foram obtidos em leitora de microplacas Thermo Scientific Multiskan GO, com a amostra pura, entre 310 e 600~nm, com 150~$\mu$L de amostra por poço. Da absorbância de cada poço foi descontada a do branco. Abaixo de cerca de 360~nm, as amostras puras saturam o detector, de modo que as bandas de dienos e trienos conjugados, em 232 e 268~nm, previstas no projeto, não puderam ser medidas.
+Os espectros foram obtidos em leitora de microplacas Thermo Scientific Multiskan GO, com a amostra pura, entre \qtylist{310;600}{\nano\metre}, com \qty{150}{\micro\litre} de amostra por poço. Da absorbância de cada poço foi descontada a do branco. Abaixo de cerca de \qty{360}{\nano\metre}, as amostras puras saturam o detector, de modo que as bandas de dienos e trienos conjugados, em \qtylist{232;268}{\nano\metre}, previstas no projeto, não puderam ser medidas.
 
 \subsection{Termogravimetria}
 
-As curvas de perda de massa foram obtidas em termobalança Shimadzu DTG-60H, sob atmosfera de oxigênio com vazão de 50~mL/min, a 10~°C/min, da temperatura ambiente até pelo menos 400 °C, em cadinhos de alumina de 70~$\mu$L com tampa e massa inicial média de 18,5~mg. Foi usada uma única taxa de aquecimento, o que não permite calcular parâmetros cinéticos por métodos isoconversionais \cite{quiroga2017}.
+As curvas de perda de massa foram obtidas em termobalança Shimadzu DTG-60H, sob atmosfera de oxigênio com vazão de \qty{50}{\milli\litre\per\minute}, a \qty{10}{\degreeCelsius\per\minute}, da temperatura ambiente até pelo menos \qty{400}{\degreeCelsius}, em cadinhos de alumina de \qty{70}{\micro\litre} com tampa e massa inicial média de \qty{18,5}{\milli\gram}. Foi usada uma única taxa de aquecimento, o que não permite calcular parâmetros cinéticos por métodos isoconversionais \cite{quiroga2017}.
 
 \section{Extração de marcadores escalares}
 \label{sec:marcadores}
@@ -75,14 +75,14 @@ As curvas de perda de massa foram obtidas em termobalança Shimadzu DTG-60H, sob
 Cada curva ou espectro foi convertido em marcadores escalares com significado físico:
 
 \begin{itemize}
-  \item \textbf{Viscosidade newtoniana} ($\eta$, em cP): inclinação da reta $\tau \times \dot\gamma$.
-  \item \textbf{Tensão superficial} ($\sigma$, em mN/m): média das leituras da corrida.
-  \item \textbf{Área C=O} (u.a.): área da banda de estiramento da carbonila de éster, entre 1680 e 1800~cm$^{-1}$, no ATR.
-  \item \textbf{Ombro da carbonila} ($A_{1715}/A_{1742}$): razão entre a absorbância em 1715~cm$^{-1}$, onde absorvem ácidos, aldeídos e cetonas, e no máximo da carbonila de éster.
-  \item \textbf{Banda =C--H \textit{cis}}: absorbância em 3008~cm$^{-1}$ relativa ao estiramento C--H, além da banda O--H (3200 a 3600~cm$^{-1}$) e da banda C=C \textit{trans} (968~cm$^{-1}$).
-  \item \textbf{$A_{450}$}: absorbância em 450~nm, no máximo de absorção dos carotenoides, descontado o branco.
+  \item \textbf{Viscosidade newtoniana} ($\eta$, em \unit{\centipoise}): inclinação da reta $\tau \times \dot\gamma$.
+  \item \textbf{Tensão superficial} ($\sigma$, em \unit{\milli\newton\per\metre}): média das leituras da corrida.
+  \item \textbf{Área \ce{C=O}} (u.a.): área da banda de estiramento da carbonila de éster, entre \qtylist{1680;1800}{\cmi}, no ATR.
+  \item \textbf{Ombro da carbonila} ($A_{1715}/A_{1742}$): razão entre a absorbância em \qty{1715}{\cmi}, onde absorvem ácidos, aldeídos e cetonas, e no máximo da carbonila de éster.
+  \item \textbf{Banda \ce{=C-H} \textit{cis}}: absorbância em \qty{3008}{\cmi} relativa ao estiramento \ce{C-H}, além da banda \ce{O-H} (\qtyrange{3200}{3600}{\cmi}) e da banda \ce{C=C} \textit{trans} (\qty{968}{\cmi}).
+  \item \textbf{$A_{450}$}: absorbância em \qty{450}{\nano\metre}, no máximo de absorção dos carotenoides, descontado o branco.
   \item \textbf{$A_{450}/A_{400}$}: razão que descreve a forma do espectro na região dos carotenoides e não depende do caminho óptico.
-  \item \textbf{$T_{10}$, $T_{50}$ e $T_{90}$} (°C): temperaturas em que a amostra perdeu 10, 50 e 90\% da massa.
+  \item \textbf{$T_{10}$, $T_{50}$ e $T_{90}$} (\unit{\degreeCelsius}): temperaturas em que a amostra perdeu 10, \qtylist{50;90}{\percent} da massa.
 \end{itemize}
 
 As razões $A_{1715}/A_{1742}$ e $A_{450}/A_{400}$ não foram calculadas para o B0, que não contém ésteres nem carotenoides.
@@ -94,8 +94,8 @@ Antes da análise, cada medida foi classificada como válida ou não, com crité
 
 \begin{itemize}
   \item \textbf{Viscosidade:} todas as corridas a partir de 25/09/2026 foram excluídas, pois as curvas de fluxo de todas as misturas passaram a apresentar intercepto $\tau_0$ muito diferente de zero (\autoref{sec:artefatos}). A viscosidade foi analisada até 17/09/2026.
-  \item \textbf{Tensão superficial:} foram excluídas quatro leituras impossíveis (103 a 106~mN/m) e três leituras muito abaixo das demais da mesma mistura (14,99~mN/m no B10 em 13/10; 15,89~mN/m no B40 em 22/10; e 21,68~mN/m no B100 em 05/10).
-  \item \textbf{Termogravimetria:} foram excluídas as curvas deslocadas, definidas como aquelas com $T_{50}$ pelo menos 25 °C abaixo da referência da mesma mistura no período de 13/07 a 07/08. Foram 26 das 84 corridas das sete misturas.
+  \item \textbf{Tensão superficial:} foram excluídas quatro leituras impossíveis (\qtyrange{103}{106}{\milli\newton\per\metre}), duas leituras muito abaixo da faixa de todas as misturas (\qty{14,99}{\milli\newton\per\metre} no B10 em 13/10 e \qty{15,89}{\milli\newton\per\metre} no B40 em 22/10) e a leitura do B100 em 05/10 (\qty{21,68}{\milli\newton\per\metre}), a única em que o B100 ficou abaixo do B0 medido no mesmo dia (\qty{23,99}{\milli\newton\per\metre}).
+  \item \textbf{Termogravimetria:} foram excluídas as curvas deslocadas, definidas como aquelas com $T_{50}$ pelo menos \qty{25}{\degreeCelsius} abaixo da referência da mesma mistura no período de 13/07 a 07/08. Foram 26 das 84 corridas das sete misturas.
 \end{itemize}
 
 \section{Tratamento estatístico}
@@ -119,24 +119,25 @@ A sensibilidade $b$ de cada técnica à composição foi estimada como a inclina
 
 \subsection{Regras de mistura e calibração}
 
-Para cada técnica, as médias por mistura foram ajustadas ao teor nominal de biodiesel: o logaritmo da viscosidade por uma reta (\autoref{eq:arrhenius}), a área C=O por um polinômio de segundo grau e os demais marcadores por retas. Para a área C=O, foi construída uma calibração inversa, com o teor em função da área, validada deixando de fora uma data de medição por vez.
+Para cada técnica, as médias por mistura foram ajustadas ao teor nominal de biodiesel: o logaritmo da viscosidade por uma reta (\autoref{eq:arrhenius}), a área \ce{C=O} por um polinômio de segundo grau e os demais marcadores por retas. Para a área \ce{C=O}, foi construída uma calibração inversa, com o teor em função da área, validada deixando de fora uma data de medição por vez.
 
 \subsection{Variação no período}
 
-A variação de cada marcador no período foi estimada para o B0, o B50 e o B100 pela inclinação de Theil--Sen multiplicada pela duração da série, com intervalo de confiança de 95\%, e a existência de tendência monotônica foi avaliada pelo teste de Mann--Kendall \cite{theil1950,sen1968,mann1945,kendall1975}. As variações foram expressas em unidades de MDC. O extremo do intervalo de confiança, também em MDC, indica a maior variação compatível com os dados.
+A variação de cada marcador no período foi estimada para o B0, o B50 e o B100 pela inclinação de Theil--Sen multiplicada pela duração da série, com intervalo de confiança de \qty{95}{\percent}, e a existência de tendência monotônica foi avaliada pelo teste de Mann--Kendall \cite{theil1950,sen1968,mann1945,kendall1975}. As variações foram expressas em unidades de MDC. O extremo do intervalo de confiança, também em MDC, indica a maior variação compatível com os dados.
 
 \subsection{Correlações entre propriedades}
 
-As correlações de Pearson entre os marcadores de composição foram calculadas de três formas: (i) com todas as medidas das sete misturas juntas; (ii) entre os resíduos do modelo aditivo (\autoref{eq:aditivo}), isto é, depois de retirar os efeitos da mistura e da semana; e (iii) dentro de cada mistura ao longo do tempo e entre as misturas em cada semana, como previsto no projeto. Para cada par, foram usadas as semanas em que as duas propriedades foram medidas.
+As correlações de Pearson entre os marcadores de composição foram calculadas de três formas: (i) com todas as medidas das sete misturas juntas; (ii) entre os resíduos do modelo aditivo (\autoref{eq:aditivo}), isto é, depois de retirar os efeitos da mistura e da semana; e (iii) dentro de cada mistura ao longo do tempo, com cada variável padronizada dentro da sua mistura e as misturas juntas, e entre as misturas em cada semana, como previsto no projeto. Para cada par, foram usadas as semanas em que as duas propriedades foram medidas.
 
 \subsection{Análise de componentes principais}
+\label{sec:metodo-pca}
 
 A PCA foi aplicada de três formas:
 
 \begin{enumerate}
-  \item \textbf{Espectros de FTIR:} 98 espectros de ATR (7 misturas em 14 datas), nas regiões de 700 a 1800~cm$^{-1}$ e de 2800 a 3050~cm$^{-1}$, depois de subtrair de cada espectro a absorbância média entre 1850 e 1950~cm$^{-1}$.
-  \item \textbf{PCA integrada por mistura}, abordagem original do projeto: para cada técnica espectral ou térmica (ATR, HATR, TG e UV-Vis), foi feita uma PCA por mistura, e os escores dos dois primeiros componentes foram reunidos à viscosidade (leitura a 330~s$^{-1}$) e à tensão superficial. Para cada mistura, as variáveis foram padronizadas e submetidas a uma nova PCA, usando apenas as semanas com as seis técnicas e o UV-Vis alinhado pela data. Os componentes necessários para explicar 90\% da variância foram agrupados por $K$-médias ($K$ de 2 a 5), com $K$ escolhido pela silhueta média e, entre valores a menos de 0,10 da melhor silhueta, o menor $K$ \cite{rousseeuw1987}.
-  \item \textbf{PCA dos marcadores escalares:} os cinco marcadores com tendência no período (tensão superficial, $A_{1715}/A_{1742}$, banda =C--H \textit{cis}, $A_{450}$ e $A_{450}/A_{400}$) foram padronizados dentro de cada mistura, o que remove a diferença de nível entre as misturas e mantém a variação no tempo, e as misturas B10 a B100 foram analisadas juntas.
+  \item \textbf{Espectros de FTIR:} 98 espectros de ATR (7 misturas em 14 datas), nas regiões de \qtyrange{700}{1800}{\cmi} e de \qtyrange{2800}{3050}{\cmi}, depois de subtrair de cada espectro a absorbância média entre \qtylist{1850;1950}{\cmi}. Para verificar se um sinal de tempo menor ficava encoberto pela composição, a PCA foi repetida depois de subtrair de cada espectro o espectro médio da sua mistura.
+  \item \textbf{PCA integrada por mistura}, abordagem original do projeto: para cada técnica espectral ou térmica (ATR, HATR, TG e UV-Vis), foi feita uma PCA por mistura, e os escores dos dois primeiros componentes foram reunidos à viscosidade (leitura a \qty{330}{\psec}) e à tensão superficial. Para cada mistura, as variáveis foram padronizadas e submetidas a uma nova PCA, usando apenas as semanas com as seis técnicas e o UV-Vis alinhado pela data. Os componentes necessários para explicar \qty{90}{\percent} da variância foram agrupados por $K$-médias ($K$ de 2 a 5), com $K$ escolhido pela silhueta média e, entre valores a menos de 0,10 da melhor silhueta, o menor $K$ \cite{rousseeuw1987}.
+  \item \textbf{PCA dos marcadores escalares:} os cinco marcadores com tendência no período (tensão superficial, $A_{1715}/A_{1742}$, banda \ce{=C-H} \textit{cis}, $A_{450}$ e $A_{450}/A_{400}$) foram padronizados dentro de cada mistura, o que remove a diferença de nível entre as misturas e mantém a variação no tempo, e as misturas B10 a B100 foram analisadas juntas. Para testar a origem instrumental do eixo temporal, a PCA foi repetida sem a $A_{450}$ (degrau de volume de 04/09), com o ombro da carbonila centrado dentro de cada resolução espectral e sem a tensão superficial; a relação entre a inclinação do primeiro componente em cada mistura e o teor de biodiesel foi medida pela correlação de Spearman.
 \end{enumerate}
 
-As análises foram feitas em Python, com as bibliotecas pandas, NumPy, SciPy, scikit-learn e Matplotlib, e em MATLAB.
+As análises foram feitas em Python, com as bibliotecas pandas, NumPy, SciPy, statsmodels e scikit-learn, e as figuras foram desenhadas com o pacote pgfplots do \LaTeX{}. Os dados brutos e os programas que produzem todas as figuras, tabelas e números do \autoref{cap:resultados} estão descritos no \autoref{apendice:dados}.

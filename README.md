@@ -44,11 +44,11 @@ FTIR, UV-Vis e viscosidade medem bem a composição; nenhuma técnica mostra env
 | UV-Vis — A450 | 5,5 | 0,082 | −2,1, degrau em 04/09 em todos os poços | Composição sim; queda vem do volume no poço |
 | Viscosidade newtoniana, até 17/09 | 13 | 0,13 cP (≈4%) | −0,2 (7 semanas válidas) | Composição sim; dados de 25/09 em diante inválidos |
 | TG — T50, sem corridas deslocadas | 29 | 21 °C | +0,3 (12 semanas, p = 0,56) | Composição sim; 31% das corridas deslocadas por artefato |
-| Tensão superficial (anel) | > 100 | 2,6 mN/m | −1,2, mas o B0 também cai; B100 − B0 não significativo (p = 0,07) | Não serve com o protocolo atual |
+| Tensão superficial (anel) | 70 | 1,6 mN/m | −1,9, mas o B0 também cai; B100 − B0 não significativo (p = 0,18) | Só separa os extremos com o protocolo atual |
 | FTIR — ombro C=O A1715/A1742 (oxidação) | — | 0,007 | +0,6, igual em todas as misturas | Oxidação não detectada |
 | UV-Vis — forma A450/A400 (carotenoides) | — | 0,023 | 0,0 | Pigmento intacto |
 
-No FTIR, OH (3200–3600 cm⁻¹), =C–H cis (3008 cm⁻¹) e trans C=C (968 cm⁻¹) também não mudam. Correlações entre técnicas: r = 0,7–0,99 com todas as misturas juntas, |r| ≤ 0,38 depois de retirar mistura e semana (crítico ≈ 0,34) — a associação é só composição. O TG agora cobre 12 datas (13/07–08/10); sem as corridas deslocadas, o T50 do B100 varia +6 °C (IC 95%: −17 a +36 °C), sem tendência. PCA dos espectros FTIR: o 1º componente explica 97% e é o teor de biodiesel; os seguintes são artefatos na região C–H.
+No FTIR, OH (3200–3600 cm⁻¹), =C–H cis (3008 cm⁻¹) e trans C=C (968 cm⁻¹) também não mudam. Correlações entre técnicas: r = 0,56–0,99 com todas as misturas juntas, |r| ≤ 0,24 depois de retirar mistura e semana (crítico ≈ 0,27) — a associação é só composição. O TG agora cobre 12 datas (13/07–08/10); sem as corridas deslocadas, o T50 do B100 varia +6 °C (IC 95%: −17 a +36 °C), sem tendência. PCA dos espectros FTIR: o 1º componente explica 97% e é o teor de biodiesel; os seguintes são artefatos na região C–H.
 
 ## Sumário do texto
 

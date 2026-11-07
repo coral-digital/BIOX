@@ -14,6 +14,7 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{siunitx}
+\usepackage[version=4]{mhchem}  % fórmulas e ligações químicas: \ce{C=O}, \ce{R^. + O2 -> ROO^.}
 \usepackage{tabularray}
 
 % ----------------
@@ -47,6 +48,8 @@
 \DeclareSIUnit\centipoise{cP}
 \DeclareSIUnit[per-mode=power]\cmi{\per\centi\metre}
 \DeclareSIUnit[per-mode=power]\psec{\per\second}
+\DeclareSIUnit\dina{D}                                     % unidade de tensão do software do viscosímetro (dina)
+\DeclareSIUnit[per-mode=power]\Dcm{\dina\per\square\centi\metre}
 
 % tabularray
 \UseTblrLibrary{booktabs}
