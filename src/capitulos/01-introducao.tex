@@ -1,0 +1,59 @@
+% =====================================================================
+% Capítulo 1 — Introdução
+% =====================================================================
+\chapter{Introdução}
+\label{cap:introducao}
+
+A necessidade de reduzir as emissões de gases de efeito estufa e a dependência de combustíveis fósseis tem ampliado o uso de biocombustíveis no transporte. Entre eles, o biodiesel se destaca como alternativa ao diesel fóssil em motores de ignição por compressão: é renovável, biodegradável e pode ser usado puro ou, mais comumente, em misturas com o diesel sem modificações no motor \cite{wu2020,elkelawy2022}. A mesma busca por combustíveis renováveis se estende aos álcoois em motores de ignição por centelha \cite{srikrishnan2024,ismael2026} e a aditivos que modificam a combustão de misturas com biodiesel \cite{nathamuni2026}.
+
+No Brasil, a participação do biodiesel no diesel comercial é definida por lei e vem aumentando. A Lei nº 14.993/2024, conhecida como Lei do Combustível do Futuro, prevê o aumento gradual da mistura obrigatória até \qty{20}{\percent} em 2030, condicionado à comprovação de viabilidade técnica \cite{brasil2024}. Desde agosto de 2025 o diesel vendido no país contém \qty{15}{\percent} de biodiesel (B15); a passagem para \qty{16}{\percent} (B16), prevista para março de 2026, foi condicionada à conclusão de testes técnicos. Misturas com mais biodiesel tornam mais relevante uma propriedade em que o biodiesel é inferior ao diesel fóssil: a estabilidade durante o armazenamento.
+
+O biodiesel é formado por ésteres alquílicos de ácidos graxos, cujas cadeias contêm ligações duplas. Essas insaturações tornam o combustível suscetível à autoxidação, um processo radicalar que forma hidroperóxidos e, depois, aldeídos, cetonas, ácidos de cadeia curta e produtos de maior massa molar \cite{pullen2012,david2023}. A oxidação aumenta a acidez e a viscosidade, forma depósitos que entopem filtros e injetores e reduz a qualidade do combustível \cite{pullen2012,mccormick2007}. Ela não progride de forma linear: há um período de indução, durante o qual os antioxidantes são consumidos e a composição quase não muda, seguido de uma fase de propagação rápida, quando as propriedades se alteram de forma mensurável \cite{christensen2014,savi2017}.
+
+Os métodos de referência para estabilidade oxidativa, como o ensaio Rancimat a \qty{110}{\degreeCelsius}, aceleram o envelhecimento em condições muito diferentes das de armazenamento e exigem equipamento dedicado \cite{mccormick2007,pullen2012}. Uma alternativa é acompanhar, ao longo do armazenamento real, propriedades que um laboratório de controle de qualidade já mede com frequência. Espectroscopia no infravermelho (FTIR) e no ultravioleta-visível (UV-Vis), termogravimetria (TG), viscosidade e tensão superficial respondem à composição do combustível e, em princípio, às transformações químicas da oxidação \cite{savi2017,das2018,quiroga2017}. \citeonline{savi2017}, por exemplo, mostraram que o FTIR associado à análise de componentes principais (PCA) distingue amostras de biodiesel ainda no período de indução, quando viscosidade e densidade praticamente não mudam.
+
+\section{Do projeto ao escopo final}
+\label{sec:escopo}
+
+O projeto deste trabalho propôs acompanhar semanalmente sete misturas diesel--biodiesel (B0, B10, B20, B30, B40, B50 e B100) armazenadas à temperatura ambiente e caracterizá-las por FTIR, UV-Vis, TG, viscosidade e tensão superficial. A pergunta central era se as propriedades físico-químicas se alteram de forma associada ao longo do envelhecimento, a ponto de permitir distinguir amostras iniciais, intermediárias e degradadas. Partia-se da hipótese de que o armazenamento produziria assinaturas analíticas multivariadas características e de que as propriedades apresentariam correlações consistentes entre si, refletindo fenômenos comuns, como a oxidação. As ferramentas previstas eram a PCA, para reconhecer padrões, e a estatística bivariada clássica (correlação de Pearson, regressão linear e análise de variância), para quantificar as associações.
+
+A análise dos dados mostrou que essa pergunta só pode ser respondida depois de outra, mais básica: em 13 semanas de armazenamento, as técnicas de bancada detectam alguma mudança acima do próprio erro de medição? Uma correlação entre duas propriedades medidas ao longo do tempo só indica um fenômeno comum se ao menos uma delas variar mais que o ruído do instrumento, e se essa variação não for compartilhada por um controle que não envelhece. O trabalho passou, assim, a responder o que cada técnica detecta em misturas BX --- composição e envelhecimento natural --- e com que limite. As análises de correlação e de PCA previstas no projeto foram mantidas e reinterpretadas à luz desse limite.
+
+\section{Pergunta e hipóteses}
+\label{sec:hipoteses}
+
+A pergunta que orienta o trabalho é: em 13 semanas de armazenamento natural, quais técnicas de bancada (viscosidade, tensão superficial, FTIR, UV-Vis e TG) distinguem a composição das misturas BX e detectam envelhecimento acima do erro de medição?
+
+Três hipóteses foram testadas:
+
+\begin{description}
+  \item[H1 --- Composição.] As propriedades medidas seguem regras de mistura em função do teor de biodiesel, e o FTIR e o UV-Vis permitem quantificar esse teor.
+  \item[H2 --- Envelhecimento.] Em 13 semanas, à temperatura ambiente e em frasco fechado, as variações das propriedades ficam abaixo da mudança mínima detectável (MDC) de cada técnica. O B0, que não contém ésteres, funciona como controle negativo.
+  \item[H3 --- Erros sistemáticos.] Tendências aparentes ao longo do tempo e correlações entre propriedades vêm, em boa parte, do sistema de medição e da composição das misturas, e verificações simples permitem identificá-las.
+\end{description}
+
+A hipótese original do projeto, de que as propriedades se correlacionariam por refletirem a oxidação, corresponde à negação conjunta de H2 e H3: só haveria correlações causadas pelo envelhecimento se ele fosse detectável e se as associações não se explicassem pela composição ou pelo instrumento.
+
+\section{Objetivos}
+\label{sec:objetivos}
+
+\subsection{Objetivo geral}
+
+Avaliar a sensibilidade de técnicas físico-químicas de bancada à composição e ao envelhecimento natural de misturas diesel--biodiesel (B0 a B100) armazenadas à temperatura ambiente, e verificar se as associações entre propriedades observadas ao longo do armazenamento refletem a oxidação, a composição ou o sistema de medição.
+
+\subsection{Objetivos específicos}
+
+\begin{itemize}
+  \item Acompanhar semanalmente, por 13 semanas, sete misturas diesel--biodiesel (B0, B10, B20, B30, B40, B50 e B100) por FTIR, UV-Vis, TG, viscosidade e tensão superficial.
+  \item Converter curvas e espectros em marcadores escalares com significado físico, como a área e a forma da banda de carbonila no FTIR, a absorbância dos carotenoides no visível, as temperaturas de perda de massa na TG e a viscosidade newtoniana.
+  \item Verificar se cada marcador segue regras de mistura com o teor de biodiesel e estimar a menor diferença de teor que cada técnica distingue.
+  \item Quantificar, para cada técnica, quanto da variação medida se deve à composição, ao dia de medição e ao ruído, e calcular a mudança mínima detectável.
+  \item Estimar a variação de cada marcador no período, com intervalo de confiança, e compará-la com a MDC e com o controle B0.
+  \item Identificar erros sistemáticos de medição e propor verificações de rotina capazes de detectá-los.
+  \item Calcular as correlações de Pearson entre as propriedades com e sem o efeito da composição e do dia de medição.
+  \item Aplicar a PCA aos espectros de FTIR e aos marcadores escalares e avaliar se os componentes principais refletem composição, envelhecimento ou deriva instrumental.
+\end{itemize}
+
+\section{Estrutura do trabalho}
+
+O \autoref{cap:fundamentacao} apresenta os fundamentos sobre biodiesel, autoxidação, técnicas analíticas e as ferramentas estatísticas usadas. O \autoref{cap:metodologia} descreve as amostras, o cronograma de medições, os procedimentos de cada técnica e o tratamento dos dados. O \autoref{cap:resultados} apresenta e discute os resultados na ordem das hipóteses: composição, desempenho das técnicas, envelhecimento, erros sistemáticos, correlações entre propriedades e análise multivariada. O \autoref{cap:conclusoes} responde às hipóteses, discute as limitações do delineamento e aponta perspectivas.

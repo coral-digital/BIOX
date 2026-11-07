@@ -1,0 +1,44 @@
+% Partição da variância de cada variável (modelo aditivo mistura + semana) e amplitude das médias em MDC.
+% Dados: \dadosfig/variancia.csv; a coluna chave é a coordenada y (mesma ordem de cima para baixo abaixo).
+\begin{tikzpicture}
+\begin{axis}[
+    bx, xbar stacked,
+    width=9.1cm, height=8.0cm,
+    xmin=0, xmax=100, xtick={0,20,...,100},
+    xlabel={\% da variância (modelo aditivo mistura + semana)},
+    y dir=reverse,
+    symbolic y coords={visc-planilha, visc-ponto, visc-newt, ts, ftir-co, ftir-ombro, uv-a450, uv-razao, tg-normais, tg-todas},
+    ytick=data,
+    yticklabels={
+        {Viscosidade -- ponto a \qty{330}{\psec},\\todas as datas},
+        {Viscosidade -- ponto a \qty{330}{\psec},\\até 17/09},
+        {Viscosidade newtoniana\\(inclinação $\tau \times \dot{\gamma}$), até 17/09},
+        {Tensão superficial\\(sem falhas grosseiras)},
+        {FTIR -- área \ce{C=O} (ATR)},
+        {FTIR -- ombro \ce{C=O}\\($A_{1715}/A_{1742}$)},
+        {UV-Vis -- $A_{450}$},
+        {UV-Vis -- $A_{450}/A_{400}$},
+        {TG -- $T_{50}$, sem corridas\\deslocadas},
+        {TG -- $T_{50}$, todas as corridas},
+    },
+    yticklabel style={align=right, font=\scriptsize, color=black},
+    ymajorgrids=false, ytick style={draw=none},
+    bar width=0.46cm,
+    every axis plot/.append style={draw=white, line width=0.8pt},
+    legend columns=3, area legend,
+    legend style={at={(0.5,0)}, anchor=north, yshift=-1.2cm, column sep=8pt},
+    clip=false,
+]
+    \addplot[fill=bxazul] table[x=comp, y=chave]{\dadosfig/variancia.csv};
+    \addlegendentry{Composição (mistura)}
+    \addplot[fill=bxlaranja, bx hachura] table[x=dia, y=chave]{\dadosfig/variancia.csv};
+    \addlegendentry{Dia de medição (semana)}
+    % No fim de cada barra (x = 100), a amplitude das médias das misturas em MDC
+    \addplot[fill=bxresiduo, point meta=explicit, nodes near coords bar offset=1,
+        nodes near coords={\pgfmathprintnumber[fixed, fixed zerofill, precision=1]{\pgfplotspointmeta}},
+        every node near coord/.style={bx anotacao, anchor=west, xshift=3pt}]
+        table[x=residuo, y=chave, meta=amplitude]{\dadosfig/variancia.csv};
+    \addlegendentry{Resíduo (ruído)}
+    \node[bx anotacao, anchor=south west, align=left, xshift=3pt] at (axis description cs:1,1) {amplitude\\em MDC};
+\end{axis}
+\end{tikzpicture}

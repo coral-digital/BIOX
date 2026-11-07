@@ -1,0 +1,32 @@
+% PCA dos marcadores escalares de B10–B100, cada marcador padronizado dentro da sua mistura.
+% Dados: \dadosfig/pca-marcadores_escores.csv ((a): escore no PC1 por semana) e pca-marcadores_pesos.csv ((b): pesos);
+% variância dos PCs, r(PC1, semana) e n em \dadosfig/valores.tex.
+\begin{tikzpicture}
+    \def\h{4.2cm}
+    \begin{axis}[
+        bx, title={(a) PC1 ao longo do tempo: $r = \bxval{pca-marcadores/r}$ ($n = \bxval{pca-marcadores/n}$)},
+        width=7.2cm, height=\h, xmin=0, xmax=13.5, xtick={0,2,...,12},
+        xlabel={Semana (0 = 20/07/2026)}, ylabel={Escore no PC1 (\bxval{pca-marcadores/pc1}\%)},
+        legend columns=3, legend pos=north west, legend style={column sep=4pt},
+    ]
+        \pgfplotsinvokeforeach{B10,B20,B30,B40,B50,B100}{
+            \addplot[bx linha, bx mistura=#1, filtro={mistura}{#1}] table[x=semana, y=pc1]{\dadosfig/pca-marcadores_escores.csv};
+            \addlegendentry{#1}
+        }
+    \end{axis}
+    \begin{axis}[
+        bx, title={(b) Pesos dos marcadores}, at={(8.95cm,0)},
+        width=5.2cm, height=\h, xmin=-1.45, xmax=1.2, ymin=-1.0, ymax=0.75,
+        xtick={-0.5,0,0.5}, ytick={-0.75,-0.5,...,0.75},
+        yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+        xlabel={Peso no PC1}, ylabel={Peso no PC2 (\bxval{pca-marcadores/pc2}\%)},
+        bx zero x, bx zero y,
+    ]
+        \addplot[quiver={u=\thisrow{pc1}, v=\thisrow{pc2}}, -stealth, color=bxcritico, line width=0.7pt]
+            table[x expr=0, y expr=0]{\dadosfig/pca-marcadores_pesos.csv};
+        \addplot[only marks, mark=none, nodes near coords, point meta=explicit symbolic,
+            visualization depends on={value \thisrow{ancora} \as \ancora},
+            every node near coord/.style={bx anotacao, text=black, anchor=\ancora}]
+            table[x=pc1, y=pc2, meta=rotulo]{\dadosfig/pca-marcadores_pesos.csv};
+    \end{axis}
+\end{tikzpicture}

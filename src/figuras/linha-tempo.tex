@@ -1,0 +1,35 @@
+% Datas de medição de cada técnica, estado das corridas em cada data e mudanças no funcionamento dos instrumentos.
+% Dados: \dadosfig/linha-tempo_datas.csv (linha 0 = TG, 1 = UV-Vis, 2 = FTIR, 3 = tensão, 4 = viscosidade;
+% estado = valida, parcial ou falha); datas dos eventos em \dadosfig/valores.tex (\bxval{evento/...}).
+\begin{tikzpicture}
+\begin{axis}[
+    bx, bx datas,
+    width=11.4cm, height=3.9cm,
+    xmin=2026-07-03, xmax=2026-10-27,
+    xtick={2026-07-06, 2026-07-20, 2026-08-03, 2026-08-17, 2026-08-31, 2026-09-14, 2026-09-28, 2026-10-12, 2026-10-26},
+    xlabel={Data da medição (2026)},
+    ymin=-0.6, ymax=4.6,
+    ytick={0,...,4},
+    yticklabels={Termogravimetria, UV-Vis (microplaca), FTIR (ATR e HATR), Tensão superficial, Viscosidade},
+    yticklabel style={font=\footnotesize, color=black},
+    ymajorgrids=false, xmajorgrids=false,
+    y axis line style={draw=none}, ytick style={draw=none},
+    clip=false,
+    legend columns=3, legend style={at={(0.4,-0.42)}, anchor=north, column sep=6pt},
+]
+    % Mudanças no funcionamento dos instrumentos: linha tracejada e número no topo
+    \newcommand{\evento}[2]{%
+        \draw[bx evento] (axis cs:\bxval{evento/#1},-0.6) -- (axis cs:\bxval{evento/#1},4.6);
+        \node[circle, draw=bxcritico, text=bxcritico, fill=white, font=\tiny, inner sep=0.6pt, minimum size=9pt, anchor=south]
+            at (axis cs:\bxval{evento/#1},4.6) {#2};}
+    \evento{tg}{1}\evento{uv}{2}\evento{ftir}{3}\evento{visc}{4}\evento{ts}{5}
+    \addplot[bx pontos, color=bxazul, mark size=2.2pt, filtro={estado}{valida}] table[x=data, y=linha]{\dadosfig/linha-tempo_datas.csv};
+    \addlegendentry{todas as corridas válidas}
+    \addplot[only marks, mark=o, mark size=2.0pt, color=bxcritico, mark options={line width=0.8pt}, filtro={estado}{parcial}]
+        table[x=data, y=linha]{\dadosfig/linha-tempo_datas.csv};
+    \addlegendentry{parte das corridas com falha}
+    \addplot[only marks, mark=x, mark size=2.6pt, color=bxcritico, mark options={line width=0.9pt}, filtro={estado}{falha}]
+        table[x=data, y=linha]{\dadosfig/linha-tempo_datas.csv};
+    \addlegendentry{todas as corridas com falha}
+\end{axis}
+\end{tikzpicture}

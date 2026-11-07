@@ -1,0 +1,53 @@
+% ---------------------------------------------------------------------
+% Apêndice A — Dados, programas e reprodução dos resultados
+% Citado na fonte de todas as figuras e tabelas (\fontebx, em comandos-tcc.tex).
+% ---------------------------------------------------------------------
+\chapter{Dados, programas e reprodução dos resultados}
+\label{apendice:dados}
+
+Os dados brutos, o programa de análise e o texto deste trabalho estão disponíveis no repositório \url{https://github.com/hellmrf/BIOX}. As figuras, as tabelas geradas e os números citados nos capítulos 3 a 5 são calculados diretamente a partir dos arquivos exportados pelos instrumentos, sem etapas manuais intermediárias. A versão entregue à banca está disponível, com o PDF, na página de versões (\textit{releases}) do repositório.
+
+\section*{Organização do repositório}
+
+\begin{itemize}
+  \item \texttt{data/}: arquivos brutos de cada técnica, como exportados pelos instrumentos, em uma pasta por técnica (\texttt{Visco}, \texttt{Tensão Super}, \texttt{IV}, \texttt{UV} e \texttt{TG}), com uma subpasta por data de medição.
+  \item \texttt{data/analise\_dados\_brutos/}: o programa de análise, \texttt{bx\_pipeline\_dados\_brutos.py}, e a conferência dos números do texto, \texttt{conferencia\_texto.csv}.
+  \item \texttt{src/}: o texto em \LaTeX{}. Cada figura é um arquivo \texttt{src/figuras/<nome>.tex}, desenhado com o pacote pgfplots a partir dos dados em \texttt{src/figuras/dados/<nome>\_*.csv}; as tabelas geradas pelo programa ficam em \texttt{src/tabelas/}.
+\end{itemize}
+
+\section*{Reprodução}
+
+\begin{enumerate}
+  \item Na raiz do repositório, executar \texttt{uv run data/analise\_dados\_brutos/bx\_pipeline\_dados\_brutos.py}. O programa, em Python, lê os arquivos brutos, aplica as regras de validade descritas na \autoref{sec:qualidade}, refaz toda a estatística e grava os dados das figuras, as tabelas geradas e a conferência do texto. A execução leva cerca de \qty{20}{\second} e é determinística.
+  \item Na pasta \texttt{src/}, compilar o texto com \texttt{arara main.tex} (pdf\LaTeX{} e biber).
+\end{enumerate}
+
+\section*{Correspondência entre figuras, tabelas e programa}
+
+Cada figura e cada tabela gerada tem um nome único, usado no rótulo do texto, no arquivo de desenho, nos arquivos de dados e na seção do programa que os produz, marcada no código como \texttt{\# ---------- fig:<nome>}.
+
+\begin{center}
+\small
+\begin{tblr}{colspec={Q[l] Q[l] Q[l]}, row{1}={font=\bfseries}}
+  \toprule
+  No texto & Nome & Arquivo em \texttt{src/} \\
+  \midrule
+  \autoref{fig:linha-tempo} & \texttt{linha-tempo} & \texttt{figuras/linha-tempo.tex} \\
+  \autoref{fig:composicao} & \texttt{composicao} & \texttt{figuras/composicao.tex} \\
+  \autoref{fig:ftir-pca} & \texttt{ftir-pca} & \texttt{figuras/ftir-pca.tex} \\
+  \autoref{fig:variancia} & \texttt{variancia} & \texttt{figuras/variancia.tex} \\
+  \autoref{fig:mdc} & \texttt{mdc} & \texttt{figuras/mdc.tex} \\
+  \autoref{fig:artefatos} & \texttt{artefatos} & \texttt{figuras/artefatos.tex} \\
+  \autoref{fig:correlacao} & \texttt{correlacao} & \texttt{figuras/correlacao.tex} \\
+  \autoref{fig:pca-integrada} & \texttt{pca-integrada} & \texttt{figuras/pca-integrada.tex} \\
+  \autoref{fig:pca-marcadores} & \texttt{pca-marcadores} & \texttt{figuras/pca-marcadores.tex} \\
+  \autoref{tab:desempenho} & \texttt{tab\_desempenho} & \texttt{tabelas/tab\_desempenho.tex} \\
+  \autoref{tab:variacao} & \texttt{tab\_variacao} & \texttt{tabelas/tab\_variacao.tex} \\
+  \autoref{tab:pca-integrada} & \texttt{tab\_pca\_integrada} & \texttt{tabelas/tab\_pca\_integrada.tex} \\
+  \bottomrule
+\end{tblr}
+\end{center}
+
+\section*{Conferência dos números do texto}
+
+O programa recalcula cada número citado no resumo, nos capítulos 3 a 5 e nas tabelas escritas à mão, e grava em \texttt{conferencia\_texto.csv} o valor como está no texto, o valor calculado e o resultado da comparação. Na versão entregue, todos os números conferem com os dados brutos.
