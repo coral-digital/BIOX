@@ -3,6 +3,8 @@
 > [!TIP]
 > <https://claude.ai/artifact/P2YWShJs7cjeNAv5uDhdR8#901befa0-d6f6>
 
+PDF mais recente da `main`: <https://github.com/hellmrf/BIOX/releases/download/rascunho/TCC-rascunho.pdf>
+
 O TCC passa a responder o que técnicas de bancada detectam em misturas BX — composição e envelhecimento natural — e com que limite. A base de dados fica congelada nas medidas até 22–23/10/2026 (13 semanas); não depende de novos experimentos.
 
 ## Como reproduzir
