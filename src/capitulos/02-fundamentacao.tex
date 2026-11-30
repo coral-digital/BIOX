@@ -83,7 +83,12 @@ O coeficiente de correlação de Pearson mede a força e o sentido da associaç�
   r = \frac{\sum_{i=1}^{n}(X_i-\bar X)(Y_i-\bar Y)}{\sqrt{\sum_{i=1}^{n}(X_i-\bar X)^2}\,\sqrt{\sum_{i=1}^{n}(Y_i-\bar Y)^2}}.
   \label{eq:pearson}
 \end{equation}
-O coeficiente varia entre $-1$ e $+1$ e não depende da escala das variáveis: subtrair a média e dividir pelo desvio-padrão, a padronização $z = (x-\bar x)/s$, não altera $r$. A regressão linear simples ajusta $Y = \beta_0 + \beta_1 X$, e o coeficiente de determinação $R^2$ indica a fração da variância de $Y$ explicada pelo ajuste. Uma correlação, por mais forte que seja, indica associação, e não causalidade.
+O coeficiente varia entre $-1$ e $+1$ e não depende da escala das variáveis: subtrair a média e dividir pelo desvio-padrão, a padronização $z = (x-\bar x)/s$, não altera $r$. A regressão linear simples ajusta $Y = \beta_0 + \beta_1 X$ por mínimos quadrados. A qualidade do ajuste é medida pelo coeficiente de determinação,
+\begin{equation}
+  R^2 = 1 - \frac{\sum_{i=1}^{n}(Y_i-\hat Y_i)^2}{\sum_{i=1}^{n}(Y_i-\bar Y)^2},
+  \label{eq:r2}
+\end{equation}
+em que $\hat Y_i$ é o valor previsto pelo ajuste para a observação $i$. O $R^2$ é a fração da variância de $Y$ explicada pelo modelo e não equivale, em geral, ao quadrado de $r$. O coeficiente de Pearson descreve a associação linear entre duas variáveis e tem sinal; o $R^2$ avalia um modelo ajustado e se aplica também a regressões com várias variáveis ou não lineares, em que não corresponde ao quadrado da correlação entre $Y$ e uma única variável $X$. Os dois só coincidem numericamente na regressão linear simples com intercepto ajustada por mínimos quadrados. Uma correlação, por mais forte que seja, indica associação, e não causalidade.
 
 \subsection{Modelo aditivo e mudança mínima detectável}
 
