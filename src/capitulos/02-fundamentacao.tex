@@ -115,7 +115,7 @@ Duas propriedades que dependem do mesmo fator se correlacionam mesmo sem relaç�
 
 A PCA transforma um conjunto de variáveis correlacionadas em componentes ortogonais, ordenados pela variância que explicam \cite{jolliffe2016}. Os escores mostram como as amostras se distribuem nesses componentes, e os pesos (\textit{loadings}) indicam quanto cada variável contribui para cada componente. Quando as variáveis têm escalas diferentes, elas são padronizadas antes da análise. O sinal de cada componente é arbitrário: um componente e seu oposto descrevem a mesma direção, o que impede comparar diretamente escores de PCAs ajustadas separadamente. A PCA é uma ferramenta descritiva: ela identifica as direções de maior variação nos dados, mas não diz qual fenômeno físico as produz.
 
-O agrupamento por $K$-médias divide as amostras em $K$ grupos que minimizam a distância de cada amostra ao centro do seu grupo. A qualidade do agrupamento pode ser avaliada pela silhueta média, que varia de $-1$ a $1$; valores abaixo de cerca de 0,25 indicam que não há estrutura de grupos substancial nos dados \cite{rousseeuw1987}.
+O agrupamento por \textit{K-means} divide as amostras em $K$ grupos que minimizam a distância de cada amostra ao centro do seu grupo. A qualidade do agrupamento pode ser avaliada pela silhueta média, que varia de $-1$ a $1$; valores abaixo de cerca de 0,25 indicam que não há estrutura de grupos substancial nos dados \cite{rousseeuw1987}.
 
 \subsection{Modelagem estatística de combustíveis}
 

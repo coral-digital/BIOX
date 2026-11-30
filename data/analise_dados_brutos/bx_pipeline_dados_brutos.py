@@ -656,7 +656,7 @@ for k_,v_ in RES['pca-marcadores-corr'].items():
 # ---------- fig:pca-integrada e tab:pca-integrada: a abordagem original do projeto, refeita a partir dos dados brutos
 # Para cada mistura: PCA de cada técnica ao longo das datas → PC1 e PC2 por semana; mais viscosidade (ponto a 330 s-1, a
 # leitura da planilha original, todas as datas) e tensão superficial; só as semanas com as seis técnicas; variáveis
-# padronizadas dentro da mistura; PCA; K-médias com K de 2 a 5 sobre os PCs que somam 90% da variância (K escolhido pela
+# padronizadas dentro da mistura; PCA; K-means com K de 2 a 5 sobre os PCs que somam 90% da variância (K escolhido pela
 # silhueta média: o menor K a menos de 0,10 da melhor silhueta). Escolhas de cada técnica:
 #   ATR e HATR: um espectro por acessório, mistura e data (sem as exportações "_1"; os 2 espectros "ATR" de 18/09 medidos no
 #               HATR contam como HATR); regiões e linha de base da fig:ftir-pca; centrados na média da mistura
@@ -694,7 +694,7 @@ for b in order:
     hatr.append(dict(mistura=b,n=len(h),r=np.corrcoef(h.HATR1,h.visc)[0,1],r_sem_9_10=np.corrcoef(h_.HATR1,h_.visc)[0,1]))
     D=D.dropna(); Z=(D-D.mean())/D.std()
     u_,s_,vt_=np.linalg.svd(Z.values,full_matrices=False); ev=s_**2/np.sum(s_**2); sc=u_*s_
-    n90=int(np.searchsorted(np.cumsum(ev),0.90)+1); sck=sc[:,:n90]          # o K-médias agrupa os PCs que somam 90% da variância
+    n90=int(np.searchsorted(np.cumsum(ev),0.90)+1); sck=sc[:,:n90]          # o K-means agrupa os PCs que somam 90% da variância
     sil={k:silhouette_score(sck,KMeans(k,n_init=50,random_state=PCAI_SEED).fit_predict(sck)) for k in PCAI_K if k<len(D)}
     K=min(k for k,v in sil.items() if v>=max(sil.values())-PCAI_TOL)
     g=KMeans(K,n_init=50,random_state=PCAI_SEED).fit_predict(sck)
@@ -771,10 +771,10 @@ tabela('tab_variacao','Variação de cada marcador no período de armazenamento'
 # tab:pca-integrada — resultado da seção fig:pca-integrada
 lin=[f'{r.mistura} & {r.semanas} & {nm(r.pc1,1)} & {nm(r.pc2,1)} & {r.n90} & {r.K} & {nm(r.silhueta,2)} & {nm(r.r,2)} \\\\' for r in PCAI.itertuples()]
 tabela('tab_pca_integrada',
-       'PCA integrada por mistura, na abordagem original do projeto: variância explicada, número de componentes para 90\\,\\%, agrupamento por $K$-médias e correlação do PC1 com a semana',
+       'PCA integrada por mistura, na abordagem original do projeto: variância explicada, número de componentes para 90\\,\\%, agrupamento por \\textit{K-means} e correlação do PC1 com a semana',
        'tab:pca-integrada','colspec={Q[l] Q[c] '+SI('2.1')+' '+SI('2.1')+' Q[c] Q[c] '+SI('1.2')+' '+SI('-1.2')+'}, '+CAB,
        r'Mistura & Semanas & PC1 (\%) & PC2 (\%) & {PCs para\\90\,\%} & $K$ & Silhueta & {$r$(PC1,\\semana)}',lin,
-       r'Variáveis de entrada: PC1 e PC2 das PCAs feitas por mistura com os espectros de ATR e de HATR (\qtyrange{700}{1800}{\cmi} e \qtyrange{2800}{3050}{\cmi}), as curvas de TG de todas as corridas (\qtyrange{40}{400}{\degreeCelsius}) e os espectros de UV-Vis (\qtyrange{360}{600}{\nano\metre}, descontado o branco), mais a viscosidade (ponto a \qty{330}{\psec}) e a tensão superficial, padronizadas dentro de cada mistura. Usadas só as semanas com as seis técnicas. $K$-médias sobre os componentes que somam \qty{90}{\percent} da variância, com $K$ escolhido pela silhueta média, preferindo o menor $K$ a menos de 0,10 da melhor silhueta. O sinal do PC1 é arbitrário em cada mistura.')
+       r'Variáveis de entrada: PC1 e PC2 das PCAs feitas por mistura com os espectros de ATR e de HATR (\qtyrange{700}{1800}{\cmi} e \qtyrange{2800}{3050}{\cmi}), as curvas de TG de todas as corridas (\qtyrange{40}{400}{\degreeCelsius}) e os espectros de UV-Vis (\qtyrange{360}{600}{\nano\metre}, descontado o branco), mais a viscosidade (ponto a \qty{330}{\psec}) e a tensão superficial, padronizadas dentro de cada mistura. Usadas só as semanas com as seis técnicas. \textit{K-means} sobre os componentes que somam \qty{90}{\percent} da variância, com $K$ escolhido pela silhueta média, preferindo o menor $K$ a menos de 0,10 da melhor silhueta. O sinal do PC1 é arbitrário em cada mistura.')
 
 
 # ==================== conferência dos números do texto ====================
