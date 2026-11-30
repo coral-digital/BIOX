@@ -78,17 +78,21 @@ em que $x_1$ e $x_2$ são as frações dos componentes. \citeonline{das2018} com
 
 \subsection{Correlação de Pearson e regressão linear}
 
-O coeficiente de correlação de Pearson mede a força e o sentido da associação linear entre duas variáveis $X$ e $Y$:
+O coeficiente de correlação de Pearson mede a força e o sentido da associação linear entre duas variáveis $X$ e $Y$. Para $n$ pares de observações, ele é calculado pela \autoref{eq:pearson}:
 \begin{equation}
   r = \frac{\sum_{i=1}^{n}(X_i-\bar X)(Y_i-\bar Y)}{\sqrt{\sum_{i=1}^{n}(X_i-\bar X)^2}\,\sqrt{\sum_{i=1}^{n}(Y_i-\bar Y)^2}}.
   \label{eq:pearson}
 \end{equation}
-O coeficiente varia entre $-1$ e $+1$ e não depende da escala das variáveis: subtrair a média e dividir pelo desvio-padrão, a padronização $z = (x-\bar x)/s$, não altera $r$. A regressão linear simples ajusta $Y = \beta_0 + \beta_1 X$ por mínimos quadrados. A qualidade do ajuste é medida pelo coeficiente de determinação,
+O valor de $r$ varia entre $-1$ e $+1$: o sinal indica se as variáveis crescem juntas ou em sentidos opostos, e o módulo, quão próximos de uma reta estão os pontos. O coeficiente não depende da escala das variáveis: subtrair a média e dividir pelo desvio-padrão, a padronização $z = (x-\bar x)/s$, não altera $r$.
+
+Uma correlação, por mais forte que seja, indica associação, e não causalidade. Duas propriedades podem variar juntas porque ambas dependem de um terceiro fator, sem que uma influencie a outra. Neste trabalho, isso pode acontecer de duas formas. Primeiro, todas as propriedades das misturas dependem do teor de biodiesel, de modo que quase qualquer par delas se correlaciona quando as misturas são analisadas juntas. Segundo, um erro sistemático de um dia de medição afeta ao mesmo tempo todas as amostras medidas naquele dia. Por isso, as correlações entre propriedades também foram calculadas depois de retirar esses dois efeitos (\autoref{sec:tratamento}).
+
+A regressão linear simples tem outro objetivo: em vez de medir uma associação, ela ajusta um modelo, $Y = \beta_0 + \beta_1 X$, com os coeficientes escolhidos por mínimos quadrados. Neste trabalho, é usada para descrever como cada propriedade varia com o teor de biodiesel. A qualidade do ajuste é medida pelo coeficiente de determinação, definido na \autoref{eq:r2}:
 \begin{equation}
   R^2 = 1 - \frac{\sum_{i=1}^{n}(Y_i-\hat Y_i)^2}{\sum_{i=1}^{n}(Y_i-\bar Y)^2},
   \label{eq:r2}
 \end{equation}
-em que $\hat Y_i$ é o valor previsto pelo ajuste para a observação $i$. O $R^2$ é a fração da variância de $Y$ explicada pelo modelo e não equivale, em geral, ao quadrado de $r$. O coeficiente de Pearson descreve a associação linear entre duas variáveis e tem sinal; o $R^2$ avalia um modelo ajustado e se aplica também a regressões com várias variáveis ou não lineares, em que não corresponde ao quadrado da correlação entre $Y$ e uma única variável $X$. Os dois só coincidem numericamente na regressão linear simples com intercepto ajustada por mínimos quadrados. Uma correlação, por mais forte que seja, indica associação, e não causalidade.
+em que $\hat Y_i$ é o valor previsto pelo ajuste para a observação $i$. O $R^2$ é a fração da variância de $Y$ explicada pelo modelo. Apesar da notação, ele não equivale, em geral, ao quadrado de $r$, porque as duas grandezas respondem a perguntas diferentes: o $r$ descreve a associação entre duas variáveis e tem sinal; o $R^2$ avalia um modelo ajustado, e se aplica também a modelos com várias variáveis ou não lineares, como o polinômio de segundo grau usado para a área \ce{C=O}. Os dois só coincidem numericamente na regressão linear simples com intercepto ajustada por mínimos quadrados.
 
 \subsection{Modelo aditivo e mudança mínima detectável}
 
