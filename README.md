@@ -31,14 +31,14 @@ Título, duas opções para a orientadora:
 Hipóteses:
 
 - **H1 — Composição.** As propriedades seguem regras de mistura com o teor de biodiesel; FTIR e UV-Vis quantificam o teor. Já sustentada pelos dados.
-- **H2 — Envelhecimento.** Em 13 semanas, à temperatura ambiente e em frasco fechado, as variações ficam abaixo da mudança mínima detectável (MDC) de cada técnica. O B0 é o controle negativo.
-- **H3 — Artefatos.** Tendências aparentes e correlações entre propriedades vêm do sistema de medição, e verificações simples as identificam: linearidade da curva de fluxo, B0 como controle, branco do cristal, razões dentro do mesmo espectro.
+- **H2 — Envelhecimento.** Em 13 semanas, à temperatura ambiente e em frasco fechado, as variações ficam abaixo da mudança mínima detectável (MDC) de cada técnica. O B0 é a referência.
+- **H3 — Artefatos.** Tendências aparentes e correlações entre propriedades vêm do sistema de medição, e verificações simples as identificam: linearidade da curva de fluxo, B0 como referência, branco do cristal, razões dentro do mesmo espectro.
 
 MDC = 1,96 × √2 × s, com s = desvio-padrão residual entre semanas (modelo aditivo mistura + semana). É a menor diferença entre duas medidas que o laboratório consegue distinguir do ruído com 95% de confiança.
 
 ## Resultado em uma tabela
 
-FTIR, UV-Vis e viscosidade medem bem a composição; nenhuma técnica mostra envelhecimento do B100 que se sustente contra o ruído e o controle B0. Esta tabela é o núcleo dos resultados e a Tabela 2 do TCC.
+FTIR, UV-Vis e viscosidade medem bem a composição; nenhuma técnica mostra envelhecimento do B100 que se sustente contra o ruído e a referência (B0). Esta tabela é o núcleo dos resultados e a Tabela 2 do TCC.
 
 | Técnica | Menor diferença de teor que distingue (p.p. de biodiesel) | MDC | Variação do B100 no período (em MDC) | Veredito |
 | --- | --- | --- | --- | --- |
