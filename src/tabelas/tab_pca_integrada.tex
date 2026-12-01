@@ -1,7 +1,7 @@
 % Gerado por data/analise_dados_brutos/bx_pipeline_dados_brutos.py; não editar à mão.
 \begin{table}[htbp]
 \centering
-\caption{PCA integrada por mistura, na abordagem original do projeto: variância explicada, número de componentes para 90\,\%, agrupamento por $K$-médias e correlação do PC1 com a semana}
+\caption{PCA integrada por mistura, na abordagem original do projeto: variância explicada, número de componentes para 90\,\%, agrupamento por \textit{K-means} e correlação do PC1 com a semana}
 \label{tab:pca-integrada}
 \small
 \begin{tblr}{colspec={Q[l] Q[c] Q[c, si={table-format=2.1}] Q[c, si={table-format=2.1}] Q[c] Q[c] Q[c, si={table-format=1.2}] Q[c, si={table-format=-1.2}]}, row{1}={guard, halign=c, valign=m}, cell{1}{1}={halign=l}}
@@ -17,6 +17,6 @@ B50 & 8 & 38,7 & 26,6 & 5 & 2 & 0,22 & -0,94 \\
 B100 & 7 & 40,0 & 27,7 & 4 & 2 & 0,33 & -0,64 \\
 \bottomrule
 \end{tblr}
-\legend{Variáveis de entrada: PC1 e PC2 das PCAs feitas por mistura com os espectros de ATR e de HATR (\qtyrange{700}{1800}{\cmi} e \qtyrange{2800}{3050}{\cmi}), as curvas de TG de todas as corridas (\qtyrange{40}{400}{\degreeCelsius}) e os espectros de UV-Vis (\qtyrange{360}{600}{\nano\metre}, descontado o branco), mais a viscosidade (ponto a \qty{330}{\psec}) e a tensão superficial, padronizadas dentro de cada mistura. Usadas só as semanas com as seis técnicas. $K$-médias sobre os componentes que somam \qty{90}{\percent} da variância, com $K$ escolhido pela silhueta média, preferindo o menor $K$ a menos de 0,10 da melhor silhueta. O sinal do PC1 é arbitrário em cada mistura.}
+\legend{Variáveis de entrada: PC1 e PC2 das PCAs feitas por mistura com os espectros de ATR e de HATR (\qtyrange{700}{1800}{\cmi} e \qtyrange{2800}{3050}{\cmi}), as curvas de TG de todas as corridas (\qtyrange{40}{400}{\degreeCelsius}) e os espectros de UV-Vis (\qtyrange{360}{600}{\nano\metre}, descontado o branco), mais a viscosidade (ponto a \qty{330}{\psec}) e a tensão superficial, padronizadas dentro de cada mistura. Usadas só as semanas com as seis técnicas. \textit{K-means} sobre os componentes que somam \qty{90}{\percent} da variância, com $K$ escolhido pela silhueta média, preferindo o menor $K$ a menos de 0,10 da melhor silhueta. O sinal do PC1 é arbitrário em cada mistura.}
 \fontebx
 \end{table}
